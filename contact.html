@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | CVMA Chapter 50-2</title>
+  <meta name="description" content="Contact CVMA Chapter 50-2 in Kent and Sussex County, Delaware.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo.png" alt="" onerror="this.style.display='none'">
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Kent &amp; Sussex Co., DE</span></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+      <a class="cta" href="join.html">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Contact Us</h1>
+    <p>Questions, membership, event requests and donations</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid grid-2">
+    <div>
+      <h2>Send a Message</h2>
+      <!-- Free form service: create an access key at web3forms.com using the chapter email, then paste it below. -->
+      <form action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="subject" value="New message from cvma50-2.org">
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+        <div class="field"><label for="topic">Topic</label>
+          <select id="topic" name="topic">
+            <option>Membership</option><option>Events / Rides</option><option>Request Chapter Support</option><option>Donations</option><option>Other</option>
+          </select></div>
+        <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+        <button class="btn btn-red" type="submit">Send Message</button>
+      </form>
+    </div>
+    <div>
+      <h2>Reach the Chapter</h2>
+      <div class="card">
+        <p><strong>Email</strong><br><span class="placeholder">chapter@cvma50-2.org</span></p>
+        <p><strong>Area</strong><br>Kent &amp; Sussex County, Delaware and the Maryland Eastern Shore</p>
+        <p style="margin-bottom:0"><strong>Social</strong><br><span class="placeholder">Facebook link</span></p>
+      </div>
+      <div class="card" id="donate" style="margin-top:22px">
+        <h3>Donate</h3>
+        <p>Donations go directly to supporting veterans and their families in our area.</p>
+        <p><span class="placeholder">Add the chapter's PayPal, Square or Zeffy donation link.</span></p>
+        <a class="btn btn-red" href="#">Donate to Chapter 50-2</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>CVMA Chapter 50-2</h4>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Kent &amp; Sussex County, Delaware<br>and the Maryland Eastern Shore</p>
+      </div>
+      <div>
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="events.html">Events</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="join.html">Join</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>National</h4>
+        <ul>
+          <li><a href="https://www.combatvet.us/" target="_blank" rel="noopener">CVMA National</a></li>
+          <li><a href="https://www.combatvet.us/links/chapters" target="_blank" rel="noopener">Chapter Map</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
+  </div>
+</footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
