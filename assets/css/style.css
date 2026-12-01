@@ -237,3 +237,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--red); borde
 .officer-note { color:var(--muted); font-size:.92rem; margin-top:14px; }
 
 .hero-logo { width:clamp(140px,22vw,200px); height:auto; margin:0 auto 18px; }
+
+.site-footer { padding-top:0; }
+.footer-banner { margin:0 0 40px; border-bottom:3px solid var(--red); }
+.footer-banner img { width:100%; height:auto; display:block; max-height:420px; object-fit:cover; }
