@@ -235,3 +235,5 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--red); borde
 .officer-group { margin:28px 0 14px; color:#fff; text-transform:uppercase; letter-spacing:.08em; font-size:.9rem; }
 .officer-mail { display:inline-block; margin-top:6px; font-size:.9rem; color:#ff9aa0; word-break:break-all; }
 .officer-note { color:var(--muted); font-size:.92rem; margin-top:14px; }
+
+.hero-logo { width:clamp(140px,22vw,200px); height:auto; margin:0 auto 18px; }
