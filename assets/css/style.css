@@ -240,4 +240,5 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--red); borde
 
 .site-footer { padding-top:0; }
 .footer-banner { margin:0 0 40px; border-bottom:3px solid var(--red); }
-.footer-banner img { width:100%; height:auto; display:block; max-height:420px; object-fit:cover; }
+.footer-banner { background:#000; }
+.footer-banner img { width:100%; max-width:1400px; height:auto; display:block; margin:0 auto; }
