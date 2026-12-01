@@ -30,3 +30,21 @@ Anything highlighted in yellow on the site is placeholder text. Search for `clas
 4. Once DNS resolves, tick **Enforce HTTPS** in Settings → Pages.
 5. Contact form: create a free access key at web3forms.com with the chapter email and paste it into `contact.html` (`YOUR_WEB3FORMS_ACCESS_KEY`).
 6. Donate button: replace the `href="#"` in `contact.html` with the chapter's PayPal, Square or Zeffy link.
+
+## Events calendar (Google Calendar)
+`events.html` embeds a Google Calendar, so events added to that calendar show up on the site automatically.
+1. In Google Calendar (chapter Workspace account), create a calendar such as "CVMA 50-2 Events".
+2. In its **Settings → Access permissions**, turn on **Make available to public** (See all event details).
+3. Under **Integrate calendar**, copy the **Calendar ID**.
+4. In `events.html`, replace every `CALENDAR_ID` with that ID. In the two `embed?src=` and `cid=` URLs, write `@` as `%40`.
+5. To let other officers add events, share the calendar with them under **Share with specific people** and give them "Make changes to events".
+
+## Sponsors
+Put logos in `assets/img/sponsors/` and add one `<a class="sponsor">` block per sponsor in `sponsors.html`.
+
+## Zeffy (campaigns, store, donations)
+`support.html` embeds Zeffy campaigns and the chapter store. For each one:
+1. In Zeffy, open the campaign or store and click **Embed on your website**.
+2. In the code Zeffy gives you, find `data-form-url="/embed/.../your-slug"`.
+3. In `support.html`, replace the matching `/embed/.../SLUG` and the `zeffy.com/en-US/.../SLUG` button link with that path.
+To add another campaign, copy an `<article class="card campaign">` block.

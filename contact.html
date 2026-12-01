@@ -21,6 +21,9 @@
       <a href="about.html">About</a>
       <a href="events.html">Events</a>
       <a href="gallery.html">Gallery</a>
+      <a href="sponsors.html">Sponsors</a>
+      <a href="support.html">Support &amp; Store</a>
+      <a href="resources.html">Veteran Resources</a>
       <a href="contact.html" aria-current="page">Contact</a>
       <a class="cta" href="join.html">Join</a>
     </nav>
@@ -37,7 +40,8 @@
 <section>
   <div class="wrap grid grid-2">
     <div>
-      <h2>Send a Message</h2>
+      <h2 id="form">Send a Message or Apply</h2>
+      <p>Interested in joining? Choose <strong>Membership Application</strong> and fill in the extra fields. A chapter officer will reach out to you.</p>
       <!-- Free form service: create an access key at web3forms.com using the chapter email, then paste it below. -->
       <form action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
@@ -47,8 +51,29 @@
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
         <div class="field"><label for="topic">Topic</label>
           <select id="topic" name="topic">
-            <option>Membership</option><option>Events / Rides</option><option>Request Chapter Support</option><option>Donations</option><option>Other</option>
+            <option>General Question</option><option>Membership Application</option><option>Sponsorship</option><option>Events / Rides</option><option>Request Chapter Support</option><option>Donations</option><option>Other</option>
           </select></div>
+        <div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel"></div>
+        <fieldset id="apply-fields" class="apply-fields" hidden>
+          <legend>Membership Application</legend>
+          <div class="field"><label for="mtype">Membership type</label>
+            <select id="mtype" name="membership_type"><option>Full Member (combat veteran)</option><option>Supporter Member (veteran)</option><option>Auxiliary Member (spouse)</option><option>Not sure</option></select></div>
+          <div class="field"><label for="branch">Branch of service</label>
+            <select id="branch" name="branch"><option>Army</option><option>Navy</option><option>Air Force</option><option>Marine Corps</option><option>Coast Guard</option><option>Space Force</option><option>N/A (Auxiliary)</option></select></div>
+          <div class="field"><label for="era">Conflict / era served</label><input id="era" name="conflict_era" placeholder="e.g. OIF, OEF, Desert Storm, Vietnam"></div>
+          <div class="field"><label for="town">Town / county</label><input id="town" name="town"></div>
+          <div class="field" id="sponsor-field"><label for="sponsor">Full Member sponsor (Supporter applicants)</label><input id="sponsor" name="full_member_sponsor" placeholder="Name of your CVMA Full Member sponsor"></div>
+          <div class="bike-fields">
+            <p class="bike-note">Full and Supporter members must own and operate a motorcycle of 500cc or larger. If you have a National medical exemption, note it in your message.</p>
+            <div class="field"><label for="bike_year">Motorcycle year</label><input id="bike_year" name="bike_year" inputmode="numeric" maxlength="4" placeholder="e.g. 2021"></div>
+            <div class="field"><label for="bike_make">Make</label><input id="bike_make" name="bike_make" placeholder="e.g. Harley-Davidson"></div>
+            <div class="field"><label for="bike_model">Model</label><input id="bike_model" name="bike_model" placeholder="e.g. Road King"></div>
+            <div class="field"><label for="bike_cc">Engine size (cc)</label><input id="bike_cc" name="bike_cc" type="number" min="500" step="1" placeholder="e.g. 1868"></div>
+            <div class="field"><label for="bike_lic">Valid motorcycle license / endorsement?</label>
+              <select id="bike_lic" name="motorcycle_endorsement"><option>Yes</option><option>No / in progress</option></select></div>
+          </div>
+          <p style="font-size:.9rem;color:#555;margin:0">Don't send your DD-214 or other documents through this form. An officer will tell you how to submit them securely.</p>
+        </fieldset>
         <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
         <button class="btn btn-red" type="submit">Send Message</button>
       </form>
@@ -63,8 +88,7 @@
       <div class="card" id="donate" style="margin-top:22px">
         <h3>Donate</h3>
         <p>Donations go directly to supporting veterans and their families in our area.</p>
-        <p><span class="placeholder">Add the chapter's PayPal, Square or Zeffy donation link.</span></p>
-        <a class="btn btn-red" href="#">Donate to Chapter 50-2</a>
+        <a class="btn btn-red" href="support.html">Donate or Visit the Store</a>
       </div>
     </div>
   </div>
@@ -83,6 +107,9 @@
           <li><a href="about.html">About</a></li>
           <li><a href="events.html">Events</a></li>
           <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="sponsors.html">Sponsors</a></li>
+          <li><a href="support.html">Support &amp; Store</a></li>
+          <li><a href="resources.html">Veteran Resources</a></li>
           <li><a href="join.html">Join</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
@@ -95,9 +122,24 @@
         </ul>
       </div>
     </div>
+    <div class="crisis-foot"><strong>Veterans Crisis Line:</strong> dial <a href="tel:988">988</a> then press 1 &middot; text <a href="sms:838255">838255</a> &middot; <a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener">chat online</a></div>
     <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
   </div>
 </footer>
 <script src="assets/js/site.js"></script>
+<script>
+{
+  const topic=document.getElementById('topic'), box=document.getElementById('apply-fields');
+  const pre=new URLSearchParams(location.search).get('topic');
+  if(pre){ for(const o of topic.options){ if(o.text===pre) topic.value=o.text; } }
+  const sync=()=>{ const on=topic.value==='Membership Application'; box.hidden=!on;
+    document.querySelector('input[name=subject]').value=(on?'Membership application':'New message')+' from cvma50-2.org ('+topic.value+')'; };
+  const mtype=document.getElementById('mtype'), bike=document.querySelector('.bike-fields');
+  const bikeSync=()=>{ const on=!box.hidden && !mtype.value.startsWith('Auxiliary');
+    bike.hidden=!on; bike.querySelectorAll('input').forEach(i=>i.required=on);
+    const sp=document.getElementById('sponsor-field'); sp.hidden=!(!box.hidden && mtype.value.startsWith('Supporter')); };
+  topic.addEventListener('change',()=>{sync();bikeSync();}); mtype.addEventListener('change',bikeSync); sync(); bikeSync();
+}
+</script>
 </body>
 </html>
