@@ -7,7 +7,7 @@
   <meta name="description" content="Upcoming rides, fundraisers and events from CVMA Chapter 50-2 in Kent and Sussex County, Delaware.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=2">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
   <div class="wrap">
     <a class="brand" href="index.html">
       <img src="assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
-      <span class="brand-text"><strong>CVMA 50-2</strong><span>Kent &amp; Sussex Co., DE</span></span>
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
     </a>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="nav">
@@ -53,13 +53,13 @@
     <h2>Chapter Calendar</h2>
     <p>This calendar updates automatically. When an event is added to the chapter's Google Calendar, it shows up here.</p>
     <!-- Chapter calendar: "CVMA 50-2 Events" in the chapter Google Workspace. Must stay public (See all event details) to show here. -->
+    <div class="cal-views" role="group" aria-label="Calendar view">
+      <button type="button" class="cal-view" data-mode="MONTH">Month</button>
+      <button type="button" class="cal-view" data-mode="WEEK">Week</button>
+      <button type="button" class="cal-view" data-mode="AGENDA">List</button>
+    </div>
     <div class="calendar-wrap">
-      <iframe class="cal-month" title="CVMA 50-2 events calendar (month view)"
-        src="https://calendar.google.com/calendar/embed?src=c_42e81899ada185a38dea93a9141685972014b132b79f34a01b3e7ddd486a7051%40group.calendar.google.com&amp;ctz=America%2FNew_York&amp;mode=MONTH&amp;showPrint=0&amp;showTitle=0&amp;showTabs=1&amp;showCalendars=0"
-        loading="lazy"></iframe>
-      <iframe class="cal-agenda" title="CVMA 50-2 events calendar (agenda view)"
-        src="https://calendar.google.com/calendar/embed?src=c_42e81899ada185a38dea93a9141685972014b132b79f34a01b3e7ddd486a7051%40group.calendar.google.com&amp;ctz=America%2FNew_York&amp;mode=AGENDA&amp;showPrint=0&amp;showTitle=0&amp;showTabs=0&amp;showCalendars=0"
-        loading="lazy"></iframe>
+      <iframe id="chapter-cal" title="CVMA 50-2 events calendar" data-cal="c_42e81899ada185a38dea93a9141685972014b132b79f34a01b3e7ddd486a7051%40group.calendar.google.com" loading="lazy"></iframe>
     </div>
     <p class="btn-row" style="justify-content:flex-start;margin-top:18px">
       <a class="btn btn-red" href="https://calendar.google.com/calendar/u/0?cid=Y180MmU4MTg5OWFkYTE4NWEzOGRlYTkzYTkxNDE2ODU5NzIwMTRiMTMyYjc5ZjM0YTAxYjNlN2RkZDQ4NmE3MDUxQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20" target="_blank" rel="noopener">Add to My Google Calendar</a>
@@ -82,7 +82,7 @@
     <div class="footer-grid">
       <div>
         <h4>CVMA Chapter 50-2</h4>
-        <p>Combat Veterans Motorcycle Association&reg;<br>Kent &amp; Sussex County, Delaware<br>and the Maryland Eastern Shore</p>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Supporting veterans in Kent &amp; Sussex County, DE<br>and on Maryland's Eastern Shore</p>
       </div>
       <div>
         <h4>Chapter</h4>
@@ -110,5 +110,17 @@
   </div>
 </footer>
 <script src="assets/js/site.js"></script>
+<script>
+{
+  const f=document.getElementById('chapter-cal'), btns=document.querySelectorAll('.cal-view');
+  const base='https://calendar.google.com/calendar/embed?src='+f.dataset.cal+'&ctz=America%2FNew_York&showPrint=0&showTitle=0&showCalendars=0&showTabs=0&mode=';
+  let saved=null; try{ saved=localStorage.getItem('calView'); }catch(e){}
+  const set=(m)=>{ f.src=base+m; f.className='cal-'+m.toLowerCase();
+    btns.forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m ? 'true':'false'));
+    try{ localStorage.setItem('calView',m); }catch(e){} };
+  btns.forEach(b=>b.addEventListener('click',()=>set(b.dataset.mode)));
+  set(saved || (window.matchMedia('(max-width:700px)').matches ? 'AGENDA' : 'MONTH'));
+}
+</script>
 </body>
 </html>

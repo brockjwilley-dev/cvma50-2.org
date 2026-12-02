@@ -196,9 +196,12 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--red); borde
 /* ---------- Calendar ---------- */
 .calendar-wrap { background:#fff; border-radius:6px; padding:8px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
 .calendar-wrap iframe { width:100%; border:0; display:block; }
-.cal-month { height:640px; }
-.cal-agenda { height:520px; display:none !important; }
-@media (max-width: 700px) { .cal-month { display:none !important; } .cal-agenda { display:block !important; } }
+#chapter-cal { height:640px; }
+#chapter-cal.cal-agenda { height:540px; }
+@media (max-width: 700px) { #chapter-cal { height:520px; } }
+.cal-views { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+.cal-view { font:inherit; font-weight:700; padding:9px 18px; border-radius:4px; border:2px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; min-height:44px; }
+.cal-view[aria-pressed="true"] { background:var(--red); border-color:var(--red); color:#fff; }
 
 /* ---------- Sponsors ---------- */
 .tier ul { padding-left:1.2em; margin:.6em 0 0; }
