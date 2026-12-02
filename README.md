@@ -40,7 +40,7 @@ Anything highlighted in yellow on the site is placeholder text. Search for `clas
 5. To let other officers add events, share the calendar with them under **Share with specific people** and give them "Make changes to events".
 
 ## Sponsors
-Put logos in `assets/img/sponsors/` and add one `<a class="sponsor">` block per sponsor in `sponsors.html`.
+Sponsors live on `support.html` (section `#sponsors`), with a featured strip on `index.html`. Put the logo in `assets/img/sponsors/` and copy one `<a class="sponsor">` block per sponsor, setting the `sponsor-name` text, the logo path and the link. Keep `rel="sponsored noopener"` on the link.
 
 ## Zeffy (campaigns, store, donations)
 `support.html` embeds Zeffy campaigns and the chapter store. For each one:
