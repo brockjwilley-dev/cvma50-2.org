@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member Access | CVMA Chapter 50-2</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Request access to the CVMA Chapter 50-2 members page.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="support.html">Support &amp; Store</a>
+      <a href="resources.html">Veteran Resources</a>
+      <a href="contact.html">Contact</a>
+      <a href="/members/">Members</a>
+      <a class="cta" href="join.html">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Member Access</h1>
+    <p>For current Chapter 50-2 members</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <h2>How it works</h2>
+      <p class="lead">The <a href="/members/">members page</a> has meeting dates and member-only links. There's no password to remember.</p>
+      <ol>
+        <li>Send the request below with the email you want to sign in with. Any email works.</li>
+        <li>An officer checks it against the chapter roster and turns on your access, usually within a day or two.</li>
+        <li>Go to <a href="/members/">cvma50-2.org/members</a>, enter that email, and type in the code that's emailed to you.</li>
+      </ol>
+      <p class="notice">If the site says you're not authorized, your request hasn't been approved yet. Ask an officer in GroupMe.</p>
+    </div>
+    <div>
+      <form action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="5fd04271-3d9f-471f-96be-750d6ef8639e">
+        <input type="hidden" name="subject" value="Member access request from cvma50-2.org">
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
+        <div class="field"><label for="road">Road name (optional)</label><input id="road" name="road_name"></div>
+        <div class="field"><label for="email">Email to sign in with</label><input id="email" name="email" type="email" required></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required></div>
+        <div class="field"><label for="type">Membership</label>
+          <select id="type" name="membership"><option>Full Member</option><option>Auxiliary</option><option>Supporter</option></select></div>
+        <button class="btn btn-red" type="submit">Request access</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-banner"><img src="assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>CVMA Chapter 50-2</h4>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Supporting veterans in Kent &amp; Sussex County, Delaware</p>
+      </div>
+      <div>
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="events.html">Events</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="support.html">Support &amp; Store</a></li>
+          <li><a href="resources.html">Veteran Resources</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="join.html">Join</a></li>
+          <li><a href="/members/">Members</a></li>
+          <li><a href="/member-access.html">Member Access Request</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>National</h4>
+        <ul>
+          <li><a href="https://www.combatvet.us/" target="_blank" rel="noopener">CVMA National</a></li>
+          <li><a href="https://www.combatvet.us/links/chapters" target="_blank" rel="noopener">Chapter Map</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="crisis-foot"><strong>Veterans Crisis Line:</strong> dial <a href="tel:988">988</a> then press 1 &middot; text <a href="sms:838255">838255</a> &middot; <a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener">chat online</a></div>
+    <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
+  </div>
+</footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
