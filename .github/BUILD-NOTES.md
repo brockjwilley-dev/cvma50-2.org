@@ -1,12 +1,12 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-04 11:40 AM ET
+Updated: 2026-12-04 11:45 AM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
 - Repo: github.com/brockjwilley-dev/cvma50-2.org (public, branch `main`). Plain HTML/CSS + Cloudflare Pages Functions in /functions. No build step.
 - Hosting: Cloudflare Pages project `cvma50-2` (account killswitch@cvma50-2.org), auto-deploys on every merge to `main`. Test address cvma50-2.pages.dev.
 - Domain: registered at Squarespace, nameservers moved to Cloudflare (venus/archer.ns.cloudflare.com). www.cvma50-2.org and cvma50-2.org are Pages custom domains (CNAME -> cvma50-2.pages.dev, proxied). Google Workspace MX/SPF/DKIM records kept, DNS only.
-- GitHub Pages is no longer serving the site (DNS moved). CNAME file in repo is leftover.
+- GitHub Pages is no longer serving the site (DNS moved). CNAME file removed and README rewritten for Cloudflare in PR #17.
 - Claude GitHub access: Claude app installed on brockjwilley-dev; Brock-RCG is a collaborator with Write (re-added Dec 4 after it dropped to read). In a new chat: add_repo brockjwilley-dev/cvma50-2.org (push), then clone.
 - Workflow rule: show files + change + commit/PR text first; after Brock says go, commit, open PR, merge, pull main. Commit as Brock Willey <brockjwilley-dev@users.noreply.github.com>.
 - Contact form + member access requests: Web3Forms (key in contact.html / member-access.html), delivers to the chapter Google Group. Public email: cvma50-2@cvma50-2.org.
@@ -29,8 +29,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 1. Site live + domain + HTTPS
 - [x] 2. Public pages, polish, photos (PRs up to #11)
 - [x] 3. Move to Cloudflare + member login + private meeting calendar (PRs #13-16)
-- [ ] 4. Calendar/content fixes + Cloudflare cleanup  <- next
-- [ ] 5. Collaboration behind the login (member docs/links, announcements)
+- [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #17, Dec 4)
+- [ ] 5. Collaboration behind the login (member docs/links, announcements)  <- next
 - [ ] 6. Google Workspace cost cut (CEB decision)
 - [ ] 7. Officer update after the December election
 
@@ -45,9 +45,6 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Photos: 1600px, strip EXIF/GPS, blur house numbers/plates. No names of veterans helped.
 
 ## Open items
-- Dec 2026 calendar: Dec 12 is the Christmas party, not a meeting. Dec meeting is Dec 19 (per Dec agenda closing slide). Brock to rename the Dec 12 event and add Dec 19 meeting in the member calendar. Confirm whether future Decembers follow the same pattern (party 2nd Sat, meeting 3rd Sat) - if so, delete the 2027-31 December events and the EXDATEs.
-- Confirm cvma50-2.org (bare domain) shows Active in Pages > Custom domains.
-- Cleanup: remove CNAME file; turn off GitHub Pages in repo settings; delete _github-pages-challenge TXT; add DMARC TXT.
 - Collect member emails via GroupMe + /member-access; add to the Access policy.
 - Facebook page link: ask Mark (PRO) or Nano.
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
@@ -55,6 +52,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: currently $140/mo for 10 users. Recommendation for CEB: Business Starter ($7/user/mo annual) for officers only; members use personal email + this site.
 
 ## Next step
-- Phase 4: fix the December events, verify bare domain, cleanup PR (CNAME removal) after Brock approves.
+- Phase 4 done Dec 4: Dec calendar confirmed fine, www + bare domain Active in Pages, GitHub Pages unpublished, _github-pages-challenge TXT deleted, DMARC TXT added (p=none, reports to cvma50-2@cvma50-2.org; tighten to quarantine after a few weeks of clean reports).
+- Next: Phase 5, collaboration behind the login (member docs/links, announcements).
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."
