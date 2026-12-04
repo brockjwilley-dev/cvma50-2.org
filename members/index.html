@@ -121,7 +121,7 @@
           '</h3><p class="meta"><strong>' + when + '</strong></p>' + loc + desc + '</div></div>';
       }).join('');
     })
-    .catch(function (err) { box.innerHTML = '<p class="notice">' + esc(err.message) + '. Check GroupMe for meeting details.</p>'; });
+    .catch(function (err) { box.innerHTML = '<p class="notice">' + esc(err.message.replace(/\.$/, '')) + '. Check GroupMe for meeting details.</p>'; });
 })();
 </script>
 
