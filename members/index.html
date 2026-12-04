@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members | CVMA Chapter 50-2</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/style.css?v=10">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav">
+      <a href="/index.html">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/events.html">Events</a>
+      <a href="/support.html">Support &amp; Store</a>
+      <a href="/resources.html">Veteran Resources</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/members/" aria-current="page">Members</a>
+      <a class="cta" href="/join.html">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Members</h1>
+    <p>Signed in as <strong id="who">a chapter member</strong> &middot; <a href="/cdn-cgi/access/logout">Sign out</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Upcoming Meetings &amp; Events</h2>
+    <p class="lead">Pulled live from the chapter's member calendar. Please keep these details inside the chapter.</p>
+    <div id="member-events"><p>Loading the calendar&hellip;</p></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Member Links</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>GroupMe</h3>
+        <p>Day-to-day chapter chatter, ride calls and changes happen in the chapter GroupMe. Ask an officer if you're not in it yet.</p>
+      </div>
+      <div class="card">
+        <h3>Chapter Email</h3>
+        <p><a href="mailto:cvma50-2@cvma50-2.org">cvma50-2@cvma50-2.org</a></p>
+      </div>
+      <div class="card">
+        <h3>National</h3>
+        <p><a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a> member area for bylaws, SOPs and national news.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Member Store</h2>
+    <p class="lead">Member-only items through Zeffy. Please don't share these links outside the chapter.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Back Patches</h3>
+        <p><a class="btn btn-red" href="https://www.zeffy.com/en-US/ticketing/combat-veteran-motorcycle-association-50-2-back-patches" target="_blank" rel="noopener">Order back patches</a></p>
+      </div>
+      <div class="card">
+        <h3>LRRP</h3>
+        <p>Long Range Riding Platoon</p>
+        <p><a class="btn btn-red" href="https://www.zeffy.com/en-US/ticketing/combat-veteran-motorcycle-association-cvma-50-2-long-range-riding-platoon-lrrp" target="_blank" rel="noopener">LRRP sign-up</a></p>
+      </div>
+      <div class="card">
+        <h3>Memberships</h3>
+        <p><a class="btn btn-red" href="https://www.zeffy.com/en-US/ticketing/combat-veteran-motorcycle-association-50-2s-memberships" target="_blank" rel="noopener">Pay membership</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var box = document.getElementById('member-events');
+  var MO = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  function time(iso) {
+    var h = +iso.slice(11, 13), m = iso.slice(14, 16);
+    return ((h + 11) % 12 + 1) + ':' + m + (h < 12 ? ' AM' : ' PM');
+  }
+  function dow(iso) {
+    var d = new Date(Date.UTC(+iso.slice(0,4), +iso.slice(5,7) - 1, +iso.slice(8,10)));
+    return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()];
+  }
+  fetch('/cdn-cgi/access/get-identity').then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.email) document.getElementById('who').textContent = j.email; }).catch(function () {});
+  fetch('/members/api/calendar', { credentials: 'same-origin' })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.j.error || 'Calendar unavailable');
+      var ev = res.j.events;
+      if (!ev.length) { box.innerHTML = '<p>No upcoming meetings on the calendar yet.</p>'; return; }
+      box.innerHTML = ev.map(function (e) {
+        var when = dow(e.start) + (e.allDay ? '' : ' &middot; ' + time(e.start) + (e.end && !e.allDay ? ' &ndash; ' + time(e.end) : ''));
+        var loc = e.location ? '<p><a href="https://maps.google.com/?q=' + encodeURIComponent(e.location) + '" target="_blank" rel="noopener">' + esc(e.location) + '</a></p>' : '';
+        var desc = e.description ? '<p>' + esc(e.description).replace(/\n/g, '<br>') + '</p>' : '';
+        return '<div class="event"><div class="event-date"><span class="mo">' + MO[+e.start.slice(5,7) - 1] +
+          '</span><span class="dy">' + (+e.start.slice(8,10)) + '</span></div><div><h3>' + esc(e.title) +
+          '</h3><p class="meta"><strong>' + when + '</strong></p>' + loc + desc + '</div></div>';
+      }).join('');
+    })
+    .catch(function (err) { box.innerHTML = '<p class="notice">' + esc(err.message) + '. Check GroupMe for meeting details.</p>'; });
+})();
+</script>
+
+<footer class="site-footer">
+  <div class="footer-banner"><img src="/assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>CVMA Chapter 50-2</h4>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Supporting veterans in Kent &amp; Sussex County, Delaware</p>
+      </div>
+      <div>
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/events.html">Events</a></li>
+          <li><a href="/gallery.html">Gallery</a></li>
+          <li><a href="/support.html">Support &amp; Store</a></li>
+          <li><a href="/resources.html">Veteran Resources</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/join.html">Join</a></li>
+          <li><a href="/members/">Members</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>National</h4>
+        <ul>
+          <li><a href="https://www.combatvet.us/" target="_blank" rel="noopener">CVMA National</a></li>
+          <li><a href="https://www.combatvet.us/links/chapters" target="_blank" rel="noopener">Chapter Map</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="crisis-foot"><strong>Veterans Crisis Line:</strong> dial <a href="tel:988">988</a> then press 1 &middot; text <a href="sms:838255">838255</a> &middot; <a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener">chat online</a></div>
+    <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+</body>
+</html>
