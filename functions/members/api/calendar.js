@@ -9,7 +9,7 @@ const MAX_EVENTS = 40;
 const HORIZON_DAYS = 400;
 
 export async function onRequestGet({ request, env }) {
-  const user = request.headers.get("Cf-Access-Authenticated-User-Email");
+  const user = await accessUser(request, env);
   if (!user) return json({ error: "Not signed in." }, 403);
   if (!env.MEMBER_CAL_ICS) return json({ error: "Calendar is not connected yet." }, 503);
 
@@ -31,6 +31,46 @@ export async function onRequestGet({ request, env }) {
     .map(({ sort, ...e }) => e);
 
   return json({ events, updated: now.toISOString() }, 200, { "Cache-Control": "private, max-age=120" });
+}
+
+// ---------- Cloudflare Access check ----------
+// Verifies the signed Access token (header or CF_Authorization cookie) against the team's public keys.
+const TEAM = "https://throbbing-grass-1dc6.cloudflareaccess.com";
+let certCache = null;
+
+async function accessUser(request, env) {
+  const team = env.ACCESS_TEAM_DOMAIN || TEAM;
+  let token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token) {
+    const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)CF_Authorization=([^;]+)/);
+    token = m && m[1];
+  }
+  if (!token) return null;
+  try {
+    const [h, p, sig] = token.split(".");
+    const dec = (x) => JSON.parse(new TextDecoder().decode(b64(x)));
+    const header = dec(h), payload = dec(p);
+    if (payload.iss !== team) return null;
+    if (!payload.exp || payload.exp * 1000 < Date.now()) return null;
+    if (env.ACCESS_AUD && ![].concat(payload.aud).includes(env.ACCESS_AUD)) return null;
+    if (!certCache || certCache.t < Date.now() - 3600e3) {
+      const r = await fetch(team + "/cdn-cgi/access/certs");
+      certCache = { t: Date.now(), keys: (await r.json()).keys };
+    }
+    const jwk = certCache.keys.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64(sig), new TextEncoder().encode(h + "." + p));
+    return ok ? payload.email || "member" : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function b64(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(s + "===".slice((s.length + 3) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
 function json(body, status = 200, headers = {}) {
