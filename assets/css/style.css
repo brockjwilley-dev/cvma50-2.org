@@ -373,3 +373,14 @@ a.card:hover, .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px 
 @media (max-width: 640px) { .acct-table td { display:block; border:0; padding:6px 14px; } .acct-table tr { display:block; border-bottom:1px solid #eee; padding:6px 0; } .acct-table .acts { text-align:left; } }
 #acct-add summary { cursor:pointer; }
 .temp-pass .pw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:1.5rem; letter-spacing:.05em; margin:.3em 0; }
+
+/* ---------- Members: calendar subscribe + home-screen app ---------- */
+.btn-dark { background:#fff; border-color:var(--black); color:var(--black); }
+.btn-dark:hover { background:var(--black); color:#fff; }
+.btn-left { justify-content:flex-start; margin:14px 0 6px; }
+.btn-left .btn { margin:0; }
+.app-card { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+.app-card img { width:72px; height:72px; border-radius:16px; flex:none; }
+.app-card > div { flex:1 1 260px; }
+.help-steps { margin:.6em 0 0; padding-left:1.3em; }
+.help-steps li { margin:.25em 0; }

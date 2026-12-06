@@ -7,10 +7,15 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=2">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#111214">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CVMA 50-2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=12">
+  <link rel="stylesheet" href="/assets/css/style.css?v=13">
 </head>
 <body>
 
@@ -42,6 +47,20 @@
   </div>
 </section>
 
+<section id="app-section" class="alt">
+  <div class="wrap">
+    <div class="card app-card">
+      <img src="/assets/img/icon-192.png" alt="">
+      <div>
+        <h3>Put 50-2 on your phone</h3>
+        <p>Adds the 50-2 skull to your home screen. One tap opens the members page.</p>
+        <div class="btn-row btn-left"><button type="button" class="btn btn-red" id="install-btn">Add to Home Screen</button></div>
+        <div id="install-help" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2>Announcements</h2>
@@ -54,6 +73,18 @@
     <h2>Upcoming Meetings &amp; Events</h2>
     <p class="lead">Pulled live from the chapter's member calendar. Please keep these details inside the chapter.</p>
     <div id="member-events"><p>Loading the calendar&hellip;</p></div>
+    <div class="card" id="cal-sub">
+      <h3>Add every meeting to your calendar</h3>
+      <p>Subscribe once and new or changed meetings show up in your phone's calendar on their own.</p>
+      <div class="btn-row btn-left">
+        <a class="btn btn-red" id="sub-apple" href="#">iPhone, iPad or Mac</a>
+        <a class="btn btn-red" id="sub-google" href="#" target="_blank" rel="noopener">Google Calendar / Android</a>
+        <a class="btn btn-dark" id="sub-outlook" href="#" target="_blank" rel="noopener">Outlook</a>
+        <button type="button" class="btn btn-dark" id="sub-copy">Copy link</button>
+      </div>
+      <p class="small-print">This link is just for you, so please don't share it. Google Calendar can take up to a day to show changes. <button type="button" class="btn btn-dark btn-sm" id="sub-new">Get a new link</button></p>
+      <p class="notice" id="sub-msg" hidden></p>
+    </div>
   </div>
 </section>
 
@@ -170,6 +201,62 @@
       }).join('');
     })
     .catch(function (err) { box.innerHTML = '<p class="notice">' + esc(err.message.replace(/\.$/, '')) + '. Check GroupMe for meeting details.</p>'; });
+})();
+
+// ---------- Calendar subscription ----------
+(function () {
+  var card = document.getElementById('cal-sub'), msg = document.getElementById('sub-msg');
+  function say(t) { msg.textContent = t; msg.hidden = false; }
+  function setLinks(url) {
+    var webcal = url.replace(/^https?:/, 'webcal:');
+    document.getElementById('sub-apple').href = webcal;
+    document.getElementById('sub-google').href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(webcal);
+    document.getElementById('sub-outlook').href = 'https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent('CVMA 50-2 Meetings');
+    card.dataset.url = url;
+  }
+  function load(method) {
+    return fetch('/members/api/feed', { method: method, credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Unavailable'); return j; }); })
+      .then(function (j) { setLinks(j.url); });
+  }
+  load('GET').catch(function () { card.hidden = true; });
+  document.getElementById('sub-copy').addEventListener('click', function () {
+    var url = card.dataset.url; if (!url) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { say('Link copied. In your calendar app choose "Add calendar from URL" or "Subscribe" and paste it.'); })
+      .catch(function () { window.prompt('Copy this link:', url); });
+  });
+  document.getElementById('sub-new').addEventListener('click', function () {
+    if (!confirm('Make a new link? The old one stops working, so you will need to subscribe again.')) return;
+    load('POST').then(function () { say('New link made. Remove the old "CVMA 50-2 Meetings" calendar, then subscribe again.'); })
+      .catch(function (e) { say(e.message); });
+  });
+})();
+
+// ---------- Home-screen app ----------
+(function () {
+  var section = document.getElementById('app-section'), help = document.getElementById('install-help'), deferred = null;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (standalone) { section.hidden = true; return; }
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { section.hidden = true; });
+  document.getElementById('install-btn').addEventListener('click', function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+    var steps = ios
+      ? ['Tap the <strong>Share</strong> button (the square with an arrow pointing up). In Safari it\'s at the bottom of the screen; in Chrome it\'s at the top.',
+         'Scroll down and tap <strong>Add to Home Screen</strong>.',
+         'Tap <strong>Add</strong>. Open the new 50-2 icon and sign in once.']
+      : /Android/.test(ua)
+      ? ['Tap the <strong>&#8942;</strong> menu at the top right of the browser.',
+         'Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.',
+         'Tap <strong>Install</strong> or <strong>Add</strong>.']
+      : ['In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <strong>Install</strong> (or <strong>Apps &gt; Install this site as an app</strong>).',
+         'Click <strong>Install</strong>. The 50-2 icon goes on your desktop or Start menu.'];
+    help.innerHTML = '<ol class="help-steps">' + steps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
+    help.hidden = false;
+  });
 })();
 </script>
 

@@ -2,9 +2,11 @@
 // GET  -> all member accounts (summary only, never password data)
 // POST {action, email, ...}:
 //   approve | decline | disable | enable | remove | reset (returns a temporary password)
+//   disable, remove and reset also turn off the member's calendar-subscription link
 //   add {name, road, email}  -> active account with a temporary password (moving members over)
 
 import { accessUser, isEditor, json } from "../../../_lib/access.js";
+import { dropFeed } from "../../../_lib/feed.js";
 import { ready, normEmail, validEmail, str, getUser, putUser, listUsers, hashPassword, tempPassword, clearCount, sameOrigin } from "../../../_lib/auth.js";
 
 async function editor(request, env) {
@@ -52,14 +54,17 @@ export async function onRequestPost({ request, env }) {
       break;
     case "disable":
       Object.assign(user, { status: "disabled", v: (user.v || 0) + 1 });
+      await dropFeed(env, user);
       break;
     case "decline":
     case "remove":
+      await dropFeed(env, user);
       await env.MEMBERS_KV.delete("user:" + email);
       return json({ ok: true, removed: true });
     case "reset": {
       const temp = tempPassword();
       Object.assign(user, await hashPassword(temp, env), { mustChange: true, v: (user.v || 0) + 1, resetBy: who, resetAt: now });
+      await dropFeed(env, user);
       await putUser(env, user);
       await clearCount(env, "login", email);
       return json({ ok: true, temp });

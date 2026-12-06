@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 4:05 PM ET
+Updated: 2026-12-06 4:35 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -13,7 +13,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Public events calendar: chapter Google Calendar embedded in events.html.
 - Zeffy: Poker Chips form + shop embedded on support.html. Member-only campaigns (back patches, LRRP, memberships) are linked only on /members.
 - Logo: Chapter 50-2 ODL, licensed under National Bylaws 2.04(a). Footer "Vets Helping Vets" banner.
-- Stylesheet link is versioned (style.css?v=12). Bump on every CSS change.
+- Stylesheet link is versioned (style.css?v=13). Bump on every CSS change.
 - functions/_middleware.js returns 404 for /.github, /functions, README.md.
 
 ## Members area (Phase 3, done Dec 4)
@@ -52,6 +52,14 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - No email check on requests (site can't send mail), so officers must confirm the person really asked before approving.
 - Cutover (after merge + deploy): 1) add PASSWORD_PEPPER, retry deployment; 2) test request -> approve -> sign in on cvma50-2.pages.dev; 3) delete Access app "CVMA 50-2 Members" (keep "CVMA 50-2 Editors"); 4) Add existing members (the 3 personal emails + @cvma50-2.org users from the old policy) and send each their temp password, or have them request access; 5) delete the old "Chapter 50-2 Members" policy once nobody needs it. ACCESS_AUD is no longer used.
 
+## Calendar subscribe + home-screen app (Phase 5c, Dec 6)
+- /members "Add every meeting to your calendar": buttons for iPhone/Mac (webcal://), Google Calendar/Android (calendar.google.com/calendar/render?cid=webcal://...), Outlook.com (addfromweb), Copy link, and "Get a new link".
+- Each member gets a private link /cal/<48-hex key>.ics. KV `feed:<key>` -> email; the user record keeps `feed`. functions/_lib/feed.js, functions/members/api/feed.js (GET makes/returns, POST renews), functions/cal/[key].js (passes the Google feed through, strips ATTENDEE/ORGANIZER, names it "CVMA 50-2 Meetings", 404 for unknown or turned-off links).
+- Officer Reset password, Turn off and Remove also turn the member's calendar link off (users.js). A member's own password change does not.
+- Google Calendar refreshes subscribed calendars slowly (up to about a day); Apple and Outlook are faster.
+- Home-screen app: /manifest.webmanifest (start /members/, standalone, skull icons assets/img/icon-192.png, icon-512.png, icon-maskable-512.png on #111214). Member pages link it. /members has "Put 50-2 on your phone": Android/Chrome/Edge get the install prompt; iPhone gets Share -> Add to Home Screen steps (Apple allows no button). Card hides when already opened from the icon.
+- iPhone home-screen app keeps its own sign-in, so members sign in once inside it.
+
 ## Phase plan
 - [x] 1. Site live + domain + HTTPS
 - [x] 2. Public pages, polish, photos (PRs up to #11)
@@ -59,7 +67,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
 - [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; real-member test + migration still open)
-- [ ] 6. Google Workspace cost cut (CEB decision)  <- now: proposal drafted, waiting on Admin console facts + CEB vote
+- [x] 5c. Calendar subscribe + home-screen app (Dec 6)
+- [ ] 6. Google Workspace cost cut (CEB decision)  <- now: CEB doc final, waiting on CEB vote
 - [ ] 7. Officer update after the December election
 
 ## Content decisions (keep these)
@@ -74,17 +83,18 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Open items
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
-- Move existing members to site accounts (cutover step 4). Moxie couldn't get in under Access (likely used a personal email not in the policy); she can now request access with any email, or an officer adds her.
+- Move existing members to site accounts: Brock is sending everyone https://www.cvma50-2.org/member-access.html to request access (not "Add a member"). Moxie should use a personal email, not moxie@. Officers approve on /members/admin/; then delete the old "Chapter 50-2 Members" Zero Trust policy.
+- Test on real phones: subscribe (iPhone + Android) and Add to Home Screen.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
 - Facebook page link: ask Mark (PRO) or Nano.
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
 - Waiting on Nano: photos, chapter history, calendar editors.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
-- Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Still need: renewal date, roles of catfish/yukon/load. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
+- Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
-- Add existing members incl. Moxie via "Add a member yourself" (or have them request access).
-- Phase 6: get the renewal date + catfish/yukon/load roles into the CEB doc, take it to the CEB.
+- Approve member access requests as they come in; test subscribe + Add to Home Screen on a real iPhone and Android.
+- Phase 6: take the CEB doc to the CEB; if approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."
