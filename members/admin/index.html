@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Members Page | CVMA Chapter 50-2</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/style.css?v=11">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav">
+      <a href="/index.html">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/events.html">Events</a>
+      <a href="/support.html">Support &amp; Store</a>
+      <a href="/resources.html">Veteran Resources</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/members/" aria-current="page">Members</a>
+      <a class="cta" href="/join.html">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Edit Members Page</h1>
+    <p>Officers only. Signed in as <strong id="who">&hellip;</strong> &middot; <a href="/members/">Back to Members</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div id="status"><p>Loading&hellip;</p></div>
+    <div id="editor" hidden>
+      <h2>Announcements</h2>
+      <p class="lead">Newest first. Pinned posts stay on top. Leave "Hide after" blank to keep a post up until you delete it. Web addresses starting with https:// become links.</p>
+      <div id="ann"></div>
+      <p><button class="btn" type="button" id="add-ann">+ Add announcement</button></p>
+
+      <h2 style="margin-top:2em">Documents &amp; Links</h2>
+      <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
+      <div id="links"></div>
+      <p><button class="btn" type="button" id="add-link">+ Add document or link</button></p>
+
+      <div class="editor-bar">
+        <button class="btn btn-red" type="button" id="save">Save changes</button>
+        <span id="saved"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var state = null, cats = [], dirty = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+  function fail(msg) { $('status').innerHTML = '<p class="notice">' + esc(msg) + '</p>'; }
+
+  function annRow(a) {
+    return '<div class="editor-row" data-id="' + esc(a.id) + '">' +
+      '<label>Title<input type="text" name="title" maxlength="120" value="' + esc(a.title) + '"></label>' +
+      '<label>Message<textarea name="body" maxlength="4000">' + esc(a.body) + '</textarea></label>' +
+      '<div class="row2"><label>Date<input type="date" name="date" value="' + esc(a.date || today()) + '"></label>' +
+      '<label>Hide after (optional)<input type="date" name="expires" value="' + esc(a.expires) + '"></label>' +
+      '<label><input type="checkbox" name="pinned"' + (a.pinned ? ' checked' : '') + '> Pin to top</label></div>' +
+      '<button class="remove" type="button">Delete this announcement</button></div>';
+  }
+  function linkRow(l) {
+    return '<div class="editor-row" data-id="' + esc(l.id) + '">' +
+      '<div class="row2"><label>Title<input type="text" name="title" maxlength="120" value="' + esc(l.title) + '"></label>' +
+      '<label>Section<select name="category">' + cats.map(function (c) {
+        return '<option' + (c === (l.category || 'Links') ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label></div>' +
+      '<label>Link (https://&hellip;)<input type="url" name="url" maxlength="1000" value="' + esc(l.url) + '"></label>' +
+      '<label>Short note (optional)<input type="text" name="note" maxlength="300" value="' + esc(l.note) + '"></label>' +
+      '<button class="remove" type="button">Delete this link</button></div>';
+  }
+  function render() {
+    $('ann').innerHTML = state.announcements.map(annRow).join('');
+    $('links').innerHTML = state.links.map(linkRow).join('');
+  }
+  function collect() {
+    var val = function (row, n) { var el = row.querySelector('[name=' + n + ']'); return el.type === 'checkbox' ? el.checked : el.value; };
+    return {
+      base: state.updated,
+      announcements: [].map.call($('ann').children, function (r) {
+        return { id: r.dataset.id, title: val(r, 'title'), body: val(r, 'body'), date: val(r, 'date'), expires: val(r, 'expires'), pinned: val(r, 'pinned') };
+      }),
+      links: [].map.call($('links').children, function (r) {
+        return { id: r.dataset.id, title: val(r, 'title'), url: val(r, 'url'), category: val(r, 'category'), note: val(r, 'note') };
+      })
+    };
+  }
+  function savedNote() {
+    $('saved').textContent = state.updated ? 'Last saved ' + new Date(state.updated).toLocaleString() + (state.updatedBy ? ' by ' + state.updatedBy : '') : 'Nothing saved yet.';
+  }
+
+  document.addEventListener('input', function () { dirty = true; $('saved').textContent = 'Unsaved changes'; });
+  document.addEventListener('click', function (e) {
+    if (e.target.classList.contains('remove') && confirmRemove()) { e.target.closest('.editor-row').remove(); dirty = true; $('saved').textContent = 'Unsaved changes'; }
+  });
+  function confirmRemove() { return window.confirm('Delete this item? It is removed for everyone when you save.'); }
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('add-ann').onclick = function () { $('ann').insertAdjacentHTML('afterbegin', annRow({ id: '', title: '', body: '', date: today() })); $('ann').querySelector('input').focus(); };
+  $('add-link').onclick = function () { $('links').insertAdjacentHTML('beforeend', linkRow({ id: '', title: '', url: '', note: '' })); $('links').lastElementChild.querySelector('input').focus(); };
+  $('save').onclick = function () {
+    var btn = this; btn.disabled = true; $('saved').textContent = 'Saving…';
+    fetch('/members/admin/api/content', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || 'Could not save.');
+        state.updated = res.j.updated; state.updatedBy = res.j.updatedBy;
+        state.announcements = res.j.announcements; state.links = res.j.links;
+        dirty = false; render(); savedNote();
+      })
+      .catch(function (err) { $('saved').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })
+      .then(function () { btn.disabled = false; });
+  };
+
+  fetch('/members/admin/api/content', { credentials: 'same-origin' })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.j.error || 'Could not load.');
+      state = res.j; cats = res.j.categories; $('who').textContent = res.j.user;
+      $('status').innerHTML = ''; $('editor').hidden = false; render(); savedNote();
+    })
+    .catch(function (err) { fail(err.message); });
+})();
+</script>
+
+<footer class="site-footer">
+  <div class="footer-banner"><img src="/assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>CVMA Chapter 50-2</h4>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Supporting veterans in Kent &amp; Sussex County, Delaware</p>
+      </div>
+      <div>
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/events.html">Events</a></li>
+          <li><a href="/gallery.html">Gallery</a></li>
+          <li><a href="/support.html">Support &amp; Store</a></li>
+          <li><a href="/resources.html">Veteran Resources</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/join.html">Join</a></li>
+          <li><a href="/members/">Members</a></li>
+          <li><a href="/member-access.html">Member Access Request</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>National</h4>
+        <ul>
+          <li><a href="https://www.combatvet.us/" target="_blank" rel="noopener">CVMA National</a></li>
+          <li><a href="https://www.combatvet.us/links/chapters" target="_blank" rel="noopener">Chapter Map</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="crisis-foot"><strong>Veterans Crisis Line:</strong> dial <a href="tel:988">988</a> then press 1 &middot; text <a href="sms:838255">838255</a> &middot; <a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener">chat online</a></div>
+    <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+</body>
+</html>
