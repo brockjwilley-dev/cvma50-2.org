@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 1:15 PM ET
+Updated: 2026-12-06 2:35 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -32,7 +32,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Documents stay in Google Drive (share "Anyone with the link", Viewer); only the links live on the site. Never link rosters, phone lists or finances.
 - Functions: functions/_lib/access.js (shared Access JWT check, used by calendar too), functions/_lib/content.js, functions/members/api/content.js (GET, any member), functions/members/admin/api/content.js (GET/PUT, editors only).
 - Editor check is two layers: Access app "CVMA 50-2 Editors" on /members/admin*, and the function checks the email against Pages variable `EDITOR_EMAILS` (comma separated; emails never in this repo). Optional `ACCESS_AUD_ADMIN` = that app's AUD tag.
-- Cloudflare setup (Brock, in the dashboard):
+- Done Dec 6: KV `cvma50-2-members` bound as MEMBERS_KV, EDITOR_EMAILS set (3 editors), Access app "CVMA 50-2 Editors" + policy "Chapter 50-2 Editors", tested OK.
+- Setup reference (if it ever needs redoing):
   1. Workers & Pages > KV > create namespace `cvma50-2-members`. Pages project cvma50-2 > Settings > Bindings > add KV binding `MEMBERS_KV` -> that namespace (Production and Preview).
   2. Pages > Settings > Variables and Secrets: add `EDITOR_EMAILS` (the 3 editor emails). Retry the latest deployment so the binding and variable take effect.
   3. Zero Trust > Access > Applications > add self-hosted app "CVMA 50-2 Editors" for path `members/admin` on cvma50-2.org, www.cvma50-2.org, cvma50-2.pages.dev, *.cvma50-2.pages.dev. Policy "Chapter 50-2 Editors": Allow the same 3 emails. Login: One-time PIN. Optional: copy its AUD tag into `ACCESS_AUD_ADMIN`.
@@ -43,8 +44,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 2. Public pages, polish, photos (PRs up to #11)
 - [x] 3. Move to Cloudflare + member login + private meeting calendar (PRs #13-16)
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
-- [ ] 5. Collaboration behind the login (member docs/links, announcements)  <- code merged Dec 6; Cloudflare setup below
-- [ ] 6. Google Workspace cost cut (CEB decision)
+- [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
+- [ ] 6. Google Workspace cost cut (CEB decision)  <- next
 - [ ] 7. Officer update after the December election
 
 ## Content decisions (keep these)
@@ -58,6 +59,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Photos: 1600px, strip EXIF/GPS, blur house numbers/plates. No names of veterans helped.
 
 ## Open items
+- Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
 - Collect member emails via GroupMe + /member-access; add to the Access policy.
 - Facebook page link: ask Mark (PRO) or Nano.
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
@@ -66,7 +68,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: currently $140/mo for 10 users. Recommendation for CEB: Business Starter ($7/user/mo annual) for officers only; members use personal email + this site.
 
 ## Next step
-- Phase 4 done Dec 4 (PR #18): DNS cleanup, GitHub Pages unpublished, DMARC p=none added.
-- Phase 5 code merged Dec 6. Next: Brock does the Cloudflare setup steps in the Phase 5 section, then tests /members/admin/. After that, Phase 6 (Workspace cost cut for the CEB).
+- Phase 5 done Dec 6 (PR #19 + Cloudflare setup, tested).
+- Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."
