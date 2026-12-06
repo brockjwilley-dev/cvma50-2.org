@@ -1,18 +1,17 @@
 // GET /members/api/calendar
 // Reads the PRIVATE "50-2 Member Meetings" Google Calendar through its secret iCal address
 // (stored as the encrypted environment variable MEMBER_CAL_ICS in Cloudflare Pages) and
-// returns upcoming events as JSON. /members/* is protected by Cloudflare Access, and this
-// function also refuses any request that did not come through Access.
+// returns upcoming events as JSON. functions/members/_middleware.js only lets signed-in
+// members through, and this function also refuses a request without a member.
 
-import { accessUser, json } from "../../_lib/access.js";
+import { json } from "../../_lib/access.js";
 
 const TZ = "America/New_York";
 const MAX_EVENTS = 40;
 const HORIZON_DAYS = 400;
 
-export async function onRequestGet({ request, env }) {
-  const user = await accessUser(request, env, env.ACCESS_AUD);
-  if (!user) return json({ error: "Not signed in." }, 403);
+export async function onRequestGet({ request, env, data }) {
+  if (!data.user) return json({ error: "Not signed in." }, 401);
   if (!env.MEMBER_CAL_ICS) return json({ error: "Calendar is not connected yet." }, 503);
 
   let ics;

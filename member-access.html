@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
 </head>
 <body>
 
@@ -46,30 +46,56 @@
   <div class="wrap split">
     <div>
       <h2>How it works</h2>
-      <p class="lead">The <a href="/members/">members page</a> has meeting dates and member-only links. There's no password to remember.</p>
+      <p class="lead">The <a href="/members/">members page</a> has meeting dates, announcements, chapter documents and member-only links.</p>
       <ol>
-        <li>Send the request below with the email you want to sign in with. Any email works.</li>
-        <li>An officer checks it against the chapter roster and turns on your access, usually within a day or two.</li>
-        <li>Go to <a href="/members/">cvma50-2.org/members</a>, enter that email, and type in the code that's emailed to you.</li>
+        <li>Fill in the form with the email and password you want to sign in with. Any email works.</li>
+        <li>An officer checks it against the chapter roster and approves it, usually within a day or two.</li>
+        <li>Go to <a href="/members/login">cvma50-2.org/members</a> and sign in. Let your browser save the password and you'll stay signed in for months.</li>
       </ol>
-      <p class="notice">If the site says you're not authorized, your request hasn't been approved yet. Ask an officer in GroupMe.</p>
+      <p class="notice">Already requested? You don't need to send it again. Ask an officer in GroupMe if it's been more than a couple of days.</p>
     </div>
     <div>
-      <form action="https://api.web3forms.com/submit" method="POST">
-        <input type="hidden" name="access_key" value="5fd04271-3d9f-471f-96be-750d6ef8639e">
-        <input type="hidden" name="subject" value="Member access request from cvma50-2.org">
+      <form id="request" autocomplete="on">
         <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-        <div class="field"><label for="name">Name</label><input id="name" name="name" required></div>
-        <div class="field"><label for="road">Road name (optional)</label><input id="road" name="road_name"></div>
-        <div class="field"><label for="email">Email to sign in with</label><input id="email" name="email" type="email" required></div>
-        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required></div>
-        <div class="field"><label for="type">Membership</label>
-          <select id="type" name="membership"><option>Full Member</option><option>Auxiliary</option><option>Supporter</option></select></div>
-        <button class="btn btn-red" type="submit">Request access</button>
+        <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="road">Road name (optional)</label><input id="road" name="road" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="email">Email to sign in with</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="confirm">Password again</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" required></div>
+        <p class="small-print">At least 10 characters. A short phrase is easy to remember. Officers never see your password.</p>
+        <div id="msg"></div>
+        <button class="btn btn-red" type="submit" id="send">Request access</button>
       </form>
     </div>
   </div>
 </section>
+
+<script>
+(function () {
+  var f = document.getElementById('request'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+  function say(t) { msg.innerHTML = '<p class="notice"></p>'; msg.firstChild.textContent = t; }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (n) { return f.elements[n].value.trim(); };
+    if (f.elements.password.value !== f.elements.confirm.value) { say('The two passwords don\u2019t match.'); return; }
+    btn.disabled = true; say('Sending\u2026');
+    var body = { name: v('name'), road: v('road'), email: v('email'), password: f.elements.password.value, botcheck: f.elements.botcheck.checked };
+    fetch('/members/api/auth/register', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || 'Something went wrong. Please try again.');
+        // Let the officers know by email (name, road name and email only, never the password).
+        fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: '5fd04271-3d9f-471f-96be-750d6ef8639e', subject: 'Member access request from cvma50-2.org',
+            name: body.name, road_name: body.road || '(none)', email: body.email, next_step: 'Approve or decline at https://www.cvma50-2.org/members/admin/' }) }).catch(function () {});
+        f.outerHTML = '<div class="notice"><p><strong>Request sent.</strong> An officer will approve it soon, usually within a day or two. ' +
+          'Then sign in at <a href="/members/login">cvma50-2.org/members</a> with this email and password.</p>' +
+          '<p>If this email already has an account, just <a href="/members/login">sign in</a>.</p></div>';
+      })
+      .catch(function (err) { say(err.message); btn.disabled = false; });
+  });
+})();
+</script>
 
 <footer class="site-footer">
   <div class="footer-banner"><img src="assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>

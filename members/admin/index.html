@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=11">
+  <link rel="stylesheet" href="/assets/css/style.css?v=12">
 </head>
 <body>
 
@@ -42,6 +42,31 @@
 </section>
 
 <section>
+  <div class="wrap">
+    <h2>Member Accounts</h2>
+    <p class="lead">Requests from <a href="/member-access.html">Member Access</a> show up here. Before approving, make sure the person really sent it (check the roster, or ask in GroupMe).</p>
+    <div id="acct-status"><p>Loading&hellip;</p></div>
+    <div id="acct" hidden>
+      <h3>Waiting for approval</h3>
+      <div id="acct-pending"></div>
+      <h3>Members</h3>
+      <div id="acct-active"></div>
+      <div id="acct-off-wrap" hidden><h3>Turned off</h3><div id="acct-off"></div></div>
+      <details class="editor-row" id="acct-add">
+        <summary><strong>Add a member yourself</strong> (gives them a temporary password)</summary>
+        <div class="row2">
+          <label>Name<input type="text" id="add-name" maxlength="80"></label>
+          <label>Road name<input type="text" id="add-road" maxlength="60"></label>
+          <label>Email<input type="email" id="add-email" maxlength="200"></label>
+        </div>
+        <p><button class="btn" type="button" id="add-go">Create account</button></p>
+      </details>
+      <div id="acct-temp"></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
   <div class="wrap">
     <div id="status"><p>Loading&hellip;</p></div>
     <div id="editor" hidden>
@@ -140,6 +165,70 @@
       $('status').innerHTML = ''; $('editor').hidden = false; render(); savedNote();
     })
     .catch(function (err) { fail(err.message); });
+})();
+</script>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function day(iso) { return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'never'; }
+  var users = [];
+  function who(u) { return '<strong>' + esc(u.name) + '</strong>' + (u.road ? ' &ldquo;' + esc(u.road) + '&rdquo;' : '') + '<br><span>' + esc(u.email) + '</span>'; }
+  function btn(a, label, email, red) { return '<button class="btn' + (red ? ' btn-red' : '') + ' btn-sm" type="button" data-a="' + a + '" data-e="' + esc(email) + '">' + label + '</button>'; }
+  function table(list, cols, empty) {
+    if (!list.length) return '<p>' + empty + '</p>';
+    return '<table class="acct-table"><tbody>' + list.map(function (u) {
+      return '<tr><td>' + who(u) + '</td>' + cols(u) + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  function render() {
+    var by = function (s) { return users.filter(function (u) { return u.status === s; }); };
+    $('acct-pending').innerHTML = table(by('pending'), function (u) {
+      return '<td>Asked ' + day(u.created) + '</td><td class="acts">' + btn('approve', 'Approve', u.email, true) + btn('decline', 'Decline', u.email) + '</td>'; }, 'No requests waiting.');
+    $('acct-active').innerHTML = table(by('active'), function (u) {
+      return '<td>Last sign-in ' + day(u.lastLogin) + (u.mustChange ? '<br><em>Has a temporary password</em>' : '') + '</td><td class="acts">' +
+        btn('reset', 'Reset password', u.email) + btn('disable', 'Turn off', u.email) + '</td>'; }, 'No member accounts yet.');
+    var off = by('disabled'); $('acct-off-wrap').hidden = !off.length;
+    $('acct-off').innerHTML = table(off, function (u) { return '<td></td><td class="acts">' + btn('enable', 'Turn back on', u.email) + btn('remove', 'Delete', u.email) + '</td>'; }, '');
+  }
+  function showTemp(name, email, temp) {
+    $('acct-temp').innerHTML = '<div class="notice temp-pass"><p>Temporary password for <strong>' + esc(name) + '</strong> (' + esc(email) + '):</p>' +
+      '<p class="pw">' + esc(temp) + '</p><p>Send it to them directly (text or GroupMe DM, not the group chat). It is only shown this once. ' +
+      'They sign in at cvma50-2.org/members with it and the site makes them pick their own password.</p></div>';
+    $('acct-temp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function post(body) {
+    return fetch('/members/admin/api/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not save.'); return j; }); });
+  }
+  var ASK = { decline: 'Decline this request? It will be deleted.', disable: 'Turn off this account? They are signed out right away.',
+    remove: 'Delete this account for good?', reset: 'Reset this password? Their old password stops working and they are signed out.' };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var a = b.dataset.a, email = b.dataset.e, u = users.filter(function (x) { return x.email === email; })[0];
+    if (ASK[a] && !window.confirm(ASK[a])) return;
+    b.disabled = true;
+    post({ action: a, email: email }).then(function (j) {
+      if (j.removed) users = users.filter(function (x) { return x !== u; });
+      else if (a === 'approve' || a === 'enable') u.status = 'active';
+      else if (a === 'disable') u.status = 'disabled';
+      else if (a === 'reset') { u.mustChange = true; showTemp(u.name, u.email, j.temp); }
+      render();
+    }).catch(function (err) { alert(err.message); b.disabled = false; });
+  });
+  $('add-go').onclick = function () {
+    var b = this, body = { action: 'add', name: $('add-name').value, road: $('add-road').value, email: $('add-email').value };
+    b.disabled = true;
+    post(body).then(function (j) {
+      users.push({ name: body.name.trim(), road: body.road.trim(), email: body.email.trim().toLowerCase(), status: 'active', mustChange: true, created: new Date().toISOString() });
+      render(); showTemp(body.name, body.email, j.temp);
+      $('add-name').value = $('add-road').value = $('add-email').value = '';
+    }).catch(function (err) { alert(err.message); }).then(function () { b.disabled = false; });
+  };
+  fetch('/members/admin/api/users', { credentials: 'same-origin' })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not load accounts.'); return j; }); })
+    .then(function (j) { users = j.users; $('acct-status').innerHTML = ''; $('acct').hidden = false; render(); })
+    .catch(function (err) { $('acct-status').innerHTML = '<p class="notice">' + esc(err.message) + '</p>'; });
 })();
 </script>
 
