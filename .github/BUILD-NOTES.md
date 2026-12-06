@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 4:35 PM ET
+Updated: 2026-12-06 4:40 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -30,6 +30,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Officers edit both at /members/admin/ (one page, Save button). Editors: Webmaster, Commander, Secretary.
 - Storage: Cloudflare KV namespace bound to the Pages project as `MEMBERS_KV` (one JSON record, key `members-content`). Saves record who saved; a stale save gets a "reload" message instead of overwriting.
 - Documents stay in Google Drive (share "Anyone with the link", Viewer); only the links live on the site. Never link rosters, phone lists or finances.
+- Dec 6 decision (Brock): chapter meeting minutes may be linked as is on /members (members already see the Treasurer report at meetings). Link the whole folder "CVMA 50-2 CHAPTER MEETING MINUTES". Bylaws: use "50-2 approved bylaws.pdf" (May 27, Incorporation folder) until the chapter reviews Load's Dec 4 "CVMA 50-2 Bylaws.pdf". Also post "CVMA DONATION REQUEST LETTER PDF.pdf" under Forms. Keep off: Treasurer ledger/compliance files, bank minutes, Zeffy exports, patch agreements/applications, CEB minutes. Brock sets the Drive sharing and adds the links on /members/admin/.
 - Functions: functions/_lib/access.js (shared Access JWT check, used by calendar too), functions/_lib/content.js, functions/members/api/content.js (GET, any member), functions/members/admin/api/content.js (GET/PUT, editors only).
 - Editor check is two layers: Access app "CVMA 50-2 Editors" on /members/admin*, and the function checks the email against Pages variable `EDITOR_EMAILS` (comma separated; emails never in this repo). Optional `ACCESS_AUD_ADMIN` = that app's AUD tag.
 - Done Dec 6: KV `cvma50-2-members` bound as MEMBERS_KV, EDITOR_EMAILS set (3 editors), Access app "CVMA 50-2 Editors" + policy "Chapter 50-2 Editors", tested OK.
@@ -67,11 +68,12 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
 - [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; real-member test + migration still open)
-- [x] 5c. Calendar subscribe + home-screen app (Dec 6)
+- [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6)
 - [ ] 6. Google Workspace cost cut (CEB decision)  <- now: CEB doc final, waiting on CEB vote
 - [ ] 7. Officer update after the December election
 
 ## Content decisions (keep these)
+- Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
 - Area wording: "supporting veterans in Kent and Sussex County, Delaware" only. Maryland only on Resources under "Surrounding Areas: Maryland".
 - No member counts or chapter finances on the site (501(c)(19) 75% concern, per Secretary Nano).
 - Meeting day/time/location only on /members (behind login), never on public pages.
@@ -84,16 +86,16 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 ## Open items
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
 - Move existing members to site accounts: Brock is sending everyone https://www.cvma50-2.org/member-access.html to request access (not "Add a member"). Moxie should use a personal email, not moxie@. Officers approve on /members/admin/; then delete the old "Chapter 50-2 Members" Zero Trust policy.
-- Test on real phones: subscribe (iPhone + Android) and Add to Home Screen.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
-- Facebook page link: ask Mark (PRO) or Nano.
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
 - Waiting on Nano: photos, chapter history, calendar editors.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
-- Approve member access requests as they come in; test subscribe + Add to Home Screen on a real iPhone and Android.
+- Approve member access requests as they come in.
+- Share the minutes folder, May 27 bylaws and donation letter (Anyone with the link, Viewer) and add them on /members/admin/.
+- Check the Dec 12, 2026 meeting (Seaford VFW, moved in the Nov minutes) is on the member calendar.
 - Phase 6: take the CEB doc to the CEB; if approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
