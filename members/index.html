@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=10">
+  <link rel="stylesheet" href="/assets/css/style.css?v=11">
 </head>
 <body>
 
@@ -38,10 +38,18 @@
   <div class="wrap">
     <h1>Members</h1>
     <p>Signed in as <strong id="who">a chapter member</strong> &middot; <a href="/cdn-cgi/access/logout">Sign out</a></p>
+    <p id="edit-link" hidden><a class="btn btn-red" href="/members/admin/">Edit announcements &amp; links</a></p>
   </div>
 </section>
 
 <section>
+  <div class="wrap">
+    <h2>Announcements</h2>
+    <div id="member-news"><p>Loading announcements&hellip;</p></div>
+  </div>
+</section>
+
+<section class="alt">
   <div class="wrap">
     <h2>Upcoming Meetings &amp; Events</h2>
     <p class="lead">Pulled live from the chapter's member calendar. Please keep these details inside the chapter.</p>
@@ -49,7 +57,7 @@
   </div>
 </section>
 
-<section class="alt">
+<section>
   <div class="wrap">
     <h2>Member Links</h2>
     <div class="grid grid-3">
@@ -66,6 +74,14 @@
         <p><a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a> member area for bylaws, SOPs and national news.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Documents &amp; Links</h2>
+    <p class="lead">Minutes, bylaws, forms and other chapter files. Please keep these inside the chapter.</p>
+    <div id="member-docs"><p>Loading&hellip;</p></div>
   </div>
 </section>
 
@@ -106,6 +122,37 @@
   }
   fetch('/cdn-cgi/access/get-identity').then(function (r) { return r.json(); })
     .then(function (j) { if (j && j.email) document.getElementById('who').textContent = j.email; }).catch(function () {});
+  function linkify(s) {
+    return esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
+  }
+  function longDate(d) {
+    return new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10)))
+      .toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+  var news = document.getElementById('member-news'), docs = document.getElementById('member-docs');
+  fetch('/members/api/content', { credentials: 'same-origin' })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.j.error || 'Announcements unavailable');
+      var j = res.j;
+      if (j.editor) document.getElementById('edit-link').hidden = false;
+      news.innerHTML = j.announcements.length ? j.announcements.map(function (a) {
+        return '<article class="announcement' + (a.pinned ? ' pinned' : '') + '"><p class="meta">' + (a.pinned ? '<span class="tag">Pinned</span> ' : '') +
+          longDate(a.date) + '</p><h3>' + esc(a.title) + '</h3>' + (a.body ? '<p>' + linkify(a.body) + '</p>' : '') + '</article>';
+      }).join('') : '<p>No announcements right now.</p>';
+      var groups = {};
+      j.links.forEach(function (l) { (groups[l.category] = groups[l.category] || []).push(l); });
+      var cats = Object.keys(groups);
+      docs.innerHTML = cats.length ? '<div class="grid grid-2">' + cats.map(function (c) {
+        return '<div class="card doc-list"><h3>' + esc(c) + '</h3><ul>' + groups[c].map(function (l) {
+          return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.title) + '</a>' + (l.note ? '<span>' + esc(l.note) + '</span>' : '') + '</li>';
+        }).join('') + '</ul></div>';
+      }).join('') + '</div>' : '<p>No documents posted yet.</p>';
+    })
+    .catch(function (err) {
+      var msg = '<p class="notice">' + esc(err.message.replace(/\.$/, '')) + '. Check GroupMe for chapter news.</p>';
+      news.innerHTML = msg; docs.innerHTML = '';
+    });
   fetch('/members/api/calendar', { credentials: 'same-origin' })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
