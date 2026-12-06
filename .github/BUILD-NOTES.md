@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 2:35 PM ET
+Updated: 2026-12-06 3:00 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -13,7 +13,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Public events calendar: chapter Google Calendar embedded in events.html.
 - Zeffy: Poker Chips form + shop embedded on support.html. Member-only campaigns (back patches, LRRP, memberships) are linked only on /members.
 - Logo: Chapter 50-2 ODL, licensed under National Bylaws 2.04(a). Footer "Vets Helping Vets" banner.
-- Stylesheet link is versioned (style.css?v=11). Bump on every CSS change.
+- Stylesheet link is versioned (style.css?v=12). Bump on every CSS change.
 - functions/_middleware.js returns 404 for /.github, /functions, README.md.
 
 ## Members area (Phase 3, done Dec 4)
@@ -21,7 +21,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - functions/members/api/calendar.js: reads the PRIVATE member Google Calendar via the secret iCal address stored as Pages secret `MEMBER_CAL_ICS` (Brock pasted it; never put it in chat or the repo). Verifies the Cloudflare Access JWT (Cf-Access-Jwt-Assertion header or CF_Authorization cookie) against https://throbbing-grass-1dc6.cloudflareaccess.com/cdn-cgi/access/certs. Supports RRULE (daily/weekly/monthly incl. 3SA/yearly), EXDATE, moved instances, all-day. 5-min cache.
 - Cloudflare Zero Trust (free, team throbbing-grass-1dc6): Access app "CVMA 50-2 Members" protects cvma50-2.org/members*, www.cvma50-2.org/members*, cvma50-2.pages.dev/members*, *.cvma50-2.pages.dev/members*. Login = One-time PIN only (emailed code), instant auth on, session 1 month.
 - Reusable policy "Chapter 50-2 Members": Allow emails ending @cvma50-2.org + 3 personal member emails taken from the Nov 13 Zeffy export (see the policy in Cloudflare; never list member emails in this public repo). Add new member emails in the policy.
-- /member-access.html: public request form (name, road name, email, phone, membership type). Officer checks against the phone roster, then adds the email to the policy.
+- (Replaced in 5b) /member-access.html used to be a Web3Forms request; officers added emails to the Access policy.
 - Member calendar content: imported from cvma50-2-member-meetings.ics on Dec 4 - general meeting 3rd Saturday monthly 12:00-2:00 PM at Seaford VFW, 9767 Middleford Rd, Seaford DE (from Jan 16, 2027; Decembers 2027-31 excluded and added as 2nd-Saturday events), Slower Lower Poker Run Apr 24, 2027.
 - PRs this phase: #13 members area, #14 message fix, #15 request page, #16 Access JWT check.
 
@@ -39,13 +39,26 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
   3. Zero Trust > Access > Applications > add self-hosted app "CVMA 50-2 Editors" for path `members/admin` on cvma50-2.org, www.cvma50-2.org, cvma50-2.pages.dev, *.cvma50-2.pages.dev. Policy "Chapter 50-2 Editors": Allow the same 3 emails. Login: One-time PIN. Optional: copy its AUD tag into `ACCESS_AUD_ADMIN`.
   4. Test: sign in as an editor, open /members/admin/, post a test announcement, check /members, delete it.
 
+## Member sign-in: site-run passwords (Phase 5b, code Dec 6)
+- Replaced the Cloudflare Access email-code login on /members with the site's own accounts. Access now stays ONLY on /members/admin (officers).
+- Flow: /member-access.html (name, road name, email, password) -> pending account + Web3Forms email to the Google Group (never the password) -> officer Approves on /members/admin/ -> member signs in at /members/login.
+- Sessions: random token in an HttpOnly cookie `cvma_s`, about 180 days, renewed monthly with use. Native form posts with autocomplete so browsers save the password.
+- Forgot password: officer clicks Reset password -> one-time temporary password shown once -> member must pick a new one at /members/password. Officers can also Add a member directly (same temp-password flow). Reset/turn off signs the member out everywhere.
+- Slowing guessing: 5 wrong passwords per email or 20 per IP -> 15-minute pause; 0.8 s delay on each miss; 5 access requests per IP per hour.
+- Storage (MEMBERS_KV): `user:<email>` (PBKDF2-SHA256 hash + salt, never plain passwords), `sess:<sha256 of token>`, `rl:*` counters (auto-expire).
+- Pages secret `PASSWORD_PEPPER` (long random string, set once, never change it or every password stops working). Optional `PASSWORD_ITERATIONS` (default 20000; free-plan CPU limit; up to 100000 on a paid Workers plan, re-hashed automatically at next sign-in).
+- Code: functions/_lib/auth.js, functions/members/_middleware.js (gate), functions/members/api/auth/{login,logout,register,password}.js, functions/members/api/me.js, functions/members/admin/api/users.js; pages members/login.html, members/password.html.
+- No email check on requests (site can't send mail), so officers must confirm the person really asked before approving.
+- Cutover (after merge + deploy): 1) add PASSWORD_PEPPER, retry deployment; 2) test request -> approve -> sign in on cvma50-2.pages.dev; 3) delete Access app "CVMA 50-2 Members" (keep "CVMA 50-2 Editors"); 4) Add existing members (the 3 personal emails + @cvma50-2.org users from the old policy) and send each their temp password, or have them request access; 5) delete the old "Chapter 50-2 Members" policy once nobody needs it. ACCESS_AUD is no longer used.
+
 ## Phase plan
 - [x] 1. Site live + domain + HTTPS
 - [x] 2. Public pages, polish, photos (PRs up to #11)
 - [x] 3. Move to Cloudflare + member login + private meeting calendar (PRs #13-16)
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
-- [ ] 6. Google Workspace cost cut (CEB decision)  <- next
+- [ ] 5b. Site-run member passwords (PR #21; cutover steps above)  <- now
+- [ ] 6. Google Workspace cost cut (CEB decision)  <- after 5b
 - [ ] 7. Officer update after the December election
 
 ## Content decisions (keep these)
@@ -60,7 +73,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Open items
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
-- Collect member emails via GroupMe + /member-access; add to the Access policy.
+- Move existing members to site accounts (cutover step 4). Moxie couldn't get in under Access (likely used a personal email not in the policy); she can now request access with any email, or an officer adds her.
+- Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
 - Facebook page link: ask Mark (PRO) or Nano.
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
 - Waiting on Nano: photos, chapter history, calendar editors.
@@ -68,7 +82,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: currently $140/mo for 10 users. Recommendation for CEB: Business Starter ($7/user/mo annual) for officers only; members use personal email + this site.
 
 ## Next step
-- Phase 5 done Dec 6 (PR #19 + Cloudflare setup, tested).
+- Finish 5b cutover (steps in that section), then test with one real member.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."

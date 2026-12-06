@@ -360,3 +360,16 @@ a.card:hover, .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px 
 .editor-row .row2 { display:grid; gap:10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items:end; }
 .editor-row .remove { justify-self:start; background:none; border:0; color:var(--red); cursor:pointer; padding:0; font:inherit; text-decoration:underline; }
 .editor-bar { position:sticky; bottom:0; background:var(--paper); border-top:1px solid #ddd; padding:12px 0; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+
+/* ---------- Member sign-in and accounts ---------- */
+.auth-box { max-width: 440px; }
+.small-print { color:#666; font-size:.92rem; margin-top:14px; }
+.btn-sm { padding:6px 12px; font-size:.85rem; margin:2px 4px 2px 0; }
+.acct-table { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin:0 0 22px; }
+.acct-table td { padding:12px 14px; border-bottom:1px solid #eee; vertical-align:top; }
+.acct-table tr:last-child td { border-bottom:0; }
+.acct-table td span { color:#666; font-size:.92rem; }
+.acct-table .acts { text-align:right; white-space:nowrap; }
+@media (max-width: 640px) { .acct-table td { display:block; border:0; padding:6px 14px; } .acct-table tr { display:block; border-bottom:1px solid #eee; padding:6px 0; } .acct-table .acts { text-align:left; } }
+#acct-add summary { cursor:pointer; }
+.temp-pass .pw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:1.5rem; letter-spacing:.05em; margin:.3em 0; }

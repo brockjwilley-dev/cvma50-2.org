@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=11">
+  <link rel="stylesheet" href="/assets/css/style.css?v=12">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
 <section class="page-hero">
   <div class="wrap">
     <h1>Members</h1>
-    <p>Signed in as <strong id="who">a chapter member</strong> &middot; <a href="/cdn-cgi/access/logout">Sign out</a></p>
+    <p>Signed in as <strong id="who">a chapter member</strong> &middot; <a href="/members/password">Change password</a> &middot; <a href="/members/api/auth/logout">Sign out</a></p>
     <p id="edit-link" hidden><a class="btn btn-red" href="/members/admin/">Edit announcements &amp; links</a></p>
   </div>
 </section>
@@ -120,8 +120,7 @@
     var d = new Date(Date.UTC(+iso.slice(0,4), +iso.slice(5,7) - 1, +iso.slice(8,10)));
     return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()];
   }
-  fetch('/cdn-cgi/access/get-identity').then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.email) document.getElementById('who').textContent = j.email; }).catch(function () {});
+  if (/[?&]pw=1/.test(location.search)) document.querySelector('.page-hero .wrap').insertAdjacentHTML('beforeend', '<p class="notice">Your new password is saved.</p>');
   function linkify(s) {
     return esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>');
   }
@@ -133,8 +132,10 @@
   fetch('/members/api/content', { credentials: 'same-origin' })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
+      if (res.j.signin) { location.href = '/members/login?next=%2Fmembers%2F'; return; }
       if (!res.ok) throw new Error(res.j.error || 'Announcements unavailable');
       var j = res.j;
+      if (j.me) document.getElementById('who').textContent = j.me.road ? j.me.name + ' \u201c' + j.me.road + '\u201d' : j.me.name;
       if (j.editor) document.getElementById('edit-link').hidden = false;
       news.innerHTML = j.announcements.length ? j.announcements.map(function (a) {
         return '<article class="announcement' + (a.pinned ? ' pinned' : '') + '"><p class="meta">' + (a.pinned ? '<span class="tag">Pinned</span> ' : '') +
