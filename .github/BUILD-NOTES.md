@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 3:00 PM ET
+Updated: 2026-12-06 4:05 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -48,6 +48,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Storage (MEMBERS_KV): `user:<email>` (PBKDF2-SHA256 hash + salt, never plain passwords), `sess:<sha256 of token>`, `rl:*` counters (auto-expire).
 - Pages secret `PASSWORD_PEPPER` (long random string, set once, never change it or every password stops working). Optional `PASSWORD_ITERATIONS` (default 20000; free-plan CPU limit; up to 100000 on a paid Workers plan, re-hashed automatically at next sign-in).
 - Code: functions/_lib/auth.js, functions/members/_middleware.js (gate), functions/members/api/auth/{login,logout,register,password}.js, functions/members/api/me.js, functions/members/admin/api/users.js; pages members/login.html, members/password.html.
+- Cutover done Dec 6 (PR #21): PASSWORD_PEPPER set + deployment retried; Access app "CVMA 50-2 Members" deleted (only "CVMA 50-2 Editors" remains). Brock created and approved his own account and signed in OK (4 PM). Checked live: /members redirects to /members/login, request endpoint answers (pepper OK), /members/admin still goes to Access.
 - No email check on requests (site can't send mail), so officers must confirm the person really asked before approving.
 - Cutover (after merge + deploy): 1) add PASSWORD_PEPPER, retry deployment; 2) test request -> approve -> sign in on cvma50-2.pages.dev; 3) delete Access app "CVMA 50-2 Members" (keep "CVMA 50-2 Editors"); 4) Add existing members (the 3 personal emails + @cvma50-2.org users from the old policy) and send each their temp password, or have them request access; 5) delete the old "Chapter 50-2 Members" policy once nobody needs it. ACCESS_AUD is no longer used.
 
@@ -57,8 +58,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 3. Move to Cloudflare + member login + private meeting calendar (PRs #13-16)
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
-- [ ] 5b. Site-run member passwords (PR #21; cutover steps above)  <- now
-- [ ] 6. Google Workspace cost cut (CEB decision)  <- after 5b
+- [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; real-member test + migration still open)
+- [ ] 6. Google Workspace cost cut (CEB decision)  <- now: proposal drafted, waiting on Admin console facts + CEB vote
 - [ ] 7. Officer update after the December election
 
 ## Content decisions (keep these)
@@ -79,10 +80,11 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
 - Waiting on Nano: photos, chapter history, calendar editors.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
-- Workspace: currently $140/mo for 10 users. Recommendation for CEB: Business Starter ($7/user/mo annual) for officers only; members use personal email + this site.
+- Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Still need: renewal date, roles of catfish/yukon/load. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
-- Finish 5b cutover (steps in that section), then test with one real member.
+- Add existing members incl. Moxie via "Add a member yourself" (or have them request access).
+- Phase 6: get the renewal date + catfish/yukon/load roles into the CEB doc, take it to the CEB.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."
