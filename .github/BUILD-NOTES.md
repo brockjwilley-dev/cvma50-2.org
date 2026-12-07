@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 9:00 PM ET
+Updated: 2026-12-06 9:30 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -33,11 +33,11 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Dec 6 decision (Brock): chapter meeting minutes may be linked as is on /members (members already see the Treasurer report at meetings). Link the whole folder "CVMA 50-2 CHAPTER MEETING MINUTES". Bylaws: use "50-2 approved bylaws.pdf" (May 27, Incorporation folder) until the chapter reviews Load's Dec 4 "CVMA 50-2 Bylaws.pdf". Also post "CVMA DONATION REQUEST LETTER PDF.pdf" under Forms. Keep off: Treasurer ledger/compliance files, bank minutes, Zeffy exports, patch agreements/applications, CEB minutes. Brock sets the Drive sharing and adds the links on /members/admin/.
 - Functions: functions/_lib/access.js (shared Access JWT check, used by calendar too), functions/_lib/content.js, functions/members/api/content.js (GET, any member), functions/members/admin/api/content.js (GET/PUT, editors only).
 - Editor check (since Phase 5d): site sign-in + email in Pages variable `EDITOR_EMAILS` (comma separated; emails never in this repo) + authenticator-app 2FA. Cloudflare Access is no longer used; `ACCESS_AUD_ADMIN` is unused and can be deleted.
-- Done Dec 6: KV `cvma50-2-members` bound as MEMBERS_KV, EDITOR_EMAILS set (3 editors), Access app "CVMA 50-2 Editors" + policy "Chapter 50-2 Editors", tested OK.
+- Done Dec 6: KV `cvma50-2-members` bound as MEMBERS_KV, EDITOR_EMAILS set (3 editors). The Access app/policy used at first were removed in the 5d cutover.
 - Setup reference (if it ever needs redoing):
   1. Workers & Pages > KV > create namespace `cvma50-2-members`. Pages project cvma50-2 > Settings > Bindings > add KV binding `MEMBERS_KV` -> that namespace (Production and Preview).
   2. Pages > Settings > Variables and Secrets: add `EDITOR_EMAILS` (the 3 editor emails). Retry the latest deployment so the binding and variable take effect.
-  3. Zero Trust > Access > Applications > add self-hosted app "CVMA 50-2 Editors" for path `members/admin` on cvma50-2.org, www.cvma50-2.org, cvma50-2.pages.dev, *.cvma50-2.pages.dev. Policy "Chapter 50-2 Editors": Allow the same 3 emails. Login: One-time PIN. Optional: copy its AUD tag into `ACCESS_AUD_ADMIN`.
+  3. (No Access app since 5d; editors use site sign-in + 2FA.)
   4. Test: sign in as an editor, open /members/admin/, post a test announcement, check /members, delete it.
 
 ## Member sign-in: site-run passwords (Phase 5b, code Dec 6)
@@ -70,6 +70,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Storage (MEMBERS_KV): on the user record `totp` (secret AES-GCM encrypted with a key from PASSWORD_PEPPER), `totpPending` (20 min), `backup` (hashed), `tv` (bumped on reset); `dev:<sha256>` remembered devices; session gets `mfa`.
 - Code: functions/_lib/totp.js, functions/members/admin/_middleware.js (editor + 2FA gate), functions/members/api/2fa.js, members/2fa.html, assets/js/qrcode.js (qrcode-generator 1.4.4, MIT, vendored). access.js now only has isEditor + json.
 - Tested locally with Wrangler (34 checks: gate, setup, replay, backup codes, remember device, reset, rate limit) before the PR.
+- Cutover done Dec 6 (PR #25): Access app "CVMA 50-2 Editors" and policy "Chapter 50-2 Editors" deleted, EDITOR_EMAILS back to the 3 editors, Brock's killswitch@cvma50-2.org account has 2FA on (a one-off typo .com account was used once to approve it). A signed-in non-editor sent to /members/?e=editor now sees an "editors only" notice (PR #26).
+- Still open: Gov and Nano need site accounts (email must match EDITOR_EMAILS) and set up 2FA on first visit to /members/admin/.
 - Cutover (after merge + deploy): 1) each editor needs an active site account whose email matches EDITOR_EMAILS (Brock: check his account email is the one listed; Gov and Nano request access and Brock approves); 2) Brock signs in at cvma50-2.pages.dev/members/login, opens /members/admin/ (Access may still ask first until step 4), sets up 2FA, saves the backup codes; 3) test on www: sign-out/in with the remembered device, and a fresh browser needing a code; 4) delete Access app "CVMA 50-2 Editors" and policy "Chapter 50-2 Editors" in Zero Trust; delete `ACCESS_AUD_ADMIN` if set; 5) Gov and Nano set up 2FA on first visit.
 
 ## Phase plan
@@ -80,7 +82,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
 - [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; real-member test + migration still open)
 - [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6). Facebook link PR #24.
-- [ ] 5d. Editor 2FA in place of Access on /members/admin (PR #25)  <- now: merge, cutover, delete Access app
+- [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Gov/Nano still need accounts + 2FA.
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
 - [ ] 7. Officer update after the December election
 
@@ -99,11 +101,13 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] PR #23 (calendar subscribe + home-screen app) and PR #24 (Facebook link) merged.
 - [x] Minutes folder, May 27 bylaws and donation letter shared (Anyone with the link, Viewer) and added on /members/admin/.
 - [x] Dec 12, 2026 meeting (Seaford VFW) is on the member calendar.
-- [x] Members guide doc made (Claude Doc "CVMA 50-2 Members Site: Getting Started", https://claude.ai/artifact/Hoqcuwvvb3ty42Z9CuEqdF).
+- [x] Members guide doc made (Claude Doc "CVMA 50-2 Members Site: Getting Started", https://claude.ai/artifact/Hoqcuwvvb3ty42Z9CuEqdF). "Editors: 2FA" section added after the 5d cutover.
+- [x] Phase 5d cutover (see Editor 2FA above).
 
 ## Open items
-- Phase 5d cutover (see Editor 2FA above), then delete the "CVMA 50-2 Editors" Access app. After that Zero Trust has no apps; the old "Chapter 50-2 Members" policy can go once migration is done.
-- Members guide doc: add a short "Editors: 2FA" section once 5d is live.
+- Zero Trust now has no apps; the old "Chapter 50-2 Members" policy can go once migration is done. Delete `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables if still set.
+- If the typo .com account Brock used once is in Member Accounts, Turn off / Remove it.
+- Gov and Nano: request site access with the exact email on EDITOR_EMAILS, Brock approves, they set up 2FA on first visit to /members/admin/ and save their backup codes.
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
 - Move existing members to site accounts: Brock is sending everyone https://www.cvma50-2.org/member-access.html to request access (not "Add a member"). Moxie should use a personal email, not moxie@. Officers approve on /members/admin/; then delete the old "Chapter 50-2 Members" Zero Trust policy.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
@@ -113,7 +117,6 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
-- Phase 5d cutover: deploy, Brock sets up 2FA and tests, then delete the "CVMA 50-2 Editors" Access app.
 - Approve member access requests as they come in (Gov and Nano need site accounts before they can edit).
 - Phase 6: take the CEB doc to the CEB; if approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
