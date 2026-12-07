@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 1:54 PM ET
+Updated: 2026-12-07 2:00 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -110,6 +110,9 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Added robots.txt (disallows /members/, points to sitemap) and sitemap.xml for the public pages.
 - [x] New `/faq.html` page (CVMA vs. club, who can join, dues, motorcycle requirement, application steps, meetings, events, member access, supporting without joining, crisis line). Linked in nav + footer on every page.
 - [x] Gallery lightbox: click any `.photo` image (Gallery page and homepage "From the Road" strip) to view it larger with next/prev and Escape to close. Lives in assets/js/site.js, styles in style.css (`.lightbox`, `.faq-item`). style.css bumped to v=15 on every page.
+- [x] Checked: Cloudflare Web Analytics is already running for cvma50-2.org (automatic setup, picking up traffic already). Nothing to add.
+- [x] Canonical `<link rel="canonical">` tags added to all public pages (points to the www.cvma50-2.org version of each page) — avoids split SEO ranking between the apex and www domains.
+- [x] Added `_headers` (Cloudflare Pages) with basic security headers: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. No CSP yet — the site pulls in Google Fonts, a Google Calendar iframe and Zeffy embeds, and a wrong CSP could silently break one of those; would need to test live before adding one.
 - Backlog (not done, no urgency):
   - Gallery is hand-edited HTML (copy a `<figure>` block per photo) — fine now, but once Nano's photos land in bulk this gets tedious/error-prone for a non-technical editor. Consider a small JSON/JS-driven gallery so adding a photo is drop-file + one line.
   - Homepage "2027 Poker Run" callout: actual date/venue (Apr 24, 2027, Revelation Brewery) are already correct; only the flyer/registration details are pending, so this is accurate as-is, not stale. No action unless Brock wants it rephrased.
