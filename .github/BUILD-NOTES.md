@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 9:40 PM ET
+Updated: 2026-12-07 1:39 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -112,7 +112,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
 - Member accounts: only Brock and Nano had ever signed in, so there is no migration. Everyone else requests access at https://www.cvma50-2.org/member-access.html (not "Add a member"); officers approve on /members/admin/. Moxie should use a personal email, not moxie@.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
-- Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
+- [x] Zeffy: no unlisted/no-index setting exists for a campaign (Zeffy's own policy — campaigns are always public/indexable, no password or hidden-link option). Unpublished the org's Landing Page (Campaigns > Landing page) to stop the public profile from listing it alongside other campaigns. The LRRP page's own direct URL stays indexable regardless — that's architectural, not a setting. If it still needs to come down from search, the options are: unpublish/draft the campaign when not actively running, or stop linking it from the chapter site and share the link directly.
 - Waiting on Nano: photos, chapter history, calendar editors.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
