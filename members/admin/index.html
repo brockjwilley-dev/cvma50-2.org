@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=13">
+  <link rel="stylesheet" href="/assets/css/style.css?v=14">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
 <section class="page-hero">
   <div class="wrap">
     <h1>Edit Members Page</h1>
-    <p>Officers only. Signed in as <strong id="who">&hellip;</strong> &middot; <a href="/members/">Back to Members</a></p>
+    <p>Officers only. Signed in as <strong id="who">&hellip;</strong> &middot; <a href="/members/">Back to Members</a> &middot; <a href="/members/2fa">2FA &amp; backup codes</a> &middot; <a href="/members/api/auth/logout">Sign out</a></p>
   </div>
 </section>
 
@@ -173,8 +173,11 @@
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
   function day(iso) { return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'never'; }
-  var users = [];
-  function who(u) { return '<strong>' + esc(u.name) + '</strong>' + (u.road ? ' &ldquo;' + esc(u.road) + '&rdquo;' : '') + '<br><span>' + esc(u.email) + '</span>'; }
+  var users = [], me = '';
+  function who(u) {
+    return '<strong>' + esc(u.name) + '</strong>' + (u.road ? ' &ldquo;' + esc(u.road) + '&rdquo;' : '') + '<br><span>' + esc(u.email) + '</span>' +
+      (u.editor ? '<br><span class="tag-editor">Editor &middot; 2FA ' + (u.has2fa ? 'on' : 'not set up yet') + '</span>' : '');
+  }
   function btn(a, label, email, red) { return '<button class="btn' + (red ? ' btn-red' : '') + ' btn-sm" type="button" data-a="' + a + '" data-e="' + esc(email) + '">' + label + '</button>'; }
   function table(list, cols, empty) {
     if (!list.length) return '<p>' + empty + '</p>';
@@ -187,7 +190,8 @@
       return '<td>Asked ' + day(u.created) + '</td><td class="acts">' + btn('approve', 'Approve', u.email, true) + btn('decline', 'Decline', u.email) + '</td>'; }, 'No requests waiting.');
     $('acct-active').innerHTML = table(by('active'), function (u) {
       return '<td>Last sign-in ' + day(u.lastLogin) + (u.mustChange ? '<br><em>Has a temporary password</em>' : '') + '</td><td class="acts">' +
-        btn('reset', 'Reset password', u.email) + btn('disable', 'Turn off', u.email) + '</td>'; }, 'No member accounts yet.');
+        btn('reset', 'Reset password', u.email) + (u.editor && u.has2fa && u.email !== me ? btn('reset2fa', 'Reset 2FA', u.email) : '') +
+        btn('disable', 'Turn off', u.email) + '</td>'; }, 'No member accounts yet.');
     var off = by('disabled'); $('acct-off-wrap').hidden = !off.length;
     $('acct-off').innerHTML = table(off, function (u) { return '<td></td><td class="acts">' + btn('enable', 'Turn back on', u.email) + btn('remove', 'Delete', u.email) + '</td>'; }, '');
   }
@@ -202,7 +206,8 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not save.'); return j; }); });
   }
   var ASK = { decline: 'Decline this request? It will be deleted.', disable: 'Turn off this account? They are signed out right away.',
-    remove: 'Delete this account for good?', reset: 'Reset this password? Their old password stops working and they are signed out.' };
+    remove: 'Delete this account for good?', reset: 'Reset this password? Their old password stops working and they are signed out.',
+    reset2fa: 'Reset this editor\u2019s 2FA? Only do this if they lost their phone and backup codes and you have confirmed it is really them. Their authenticator code, backup codes and remembered devices stop working, and they set 2FA up again the next time they open the editor.' };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var a = b.dataset.a, email = b.dataset.e, u = users.filter(function (x) { return x.email === email; })[0];
@@ -213,6 +218,7 @@
       else if (a === 'approve' || a === 'enable') u.status = 'active';
       else if (a === 'disable') u.status = 'disabled';
       else if (a === 'reset') { u.mustChange = true; showTemp(u.name, u.email, j.temp); }
+      else if (a === 'reset2fa') { u.has2fa = false; alert('2FA reset for ' + u.name + '. Tell them to open the editor and scan a new QR code.'); }
       render();
     }).catch(function (err) { alert(err.message); b.disabled = false; });
   });
@@ -227,7 +233,7 @@
   };
   fetch('/members/admin/api/users', { credentials: 'same-origin' })
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not load accounts.'); return j; }); })
-    .then(function (j) { users = j.users; $('acct-status').innerHTML = ''; $('acct').hidden = false; render(); })
+    .then(function (j) { users = j.users; me = j.me || ''; $('acct-status').innerHTML = ''; $('acct').hidden = false; render(); })
     .catch(function (err) { $('acct-status').innerHTML = '<p class="notice">' + esc(err.message) + '</p>'; });
 })();
 </script>

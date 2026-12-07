@@ -1,10 +1,10 @@
 // Members area gate: every /members page and API needs a site sign-in, except the sign-in
-// page itself, the auth endpoints, and /members/admin (still behind Cloudflare Access for officers).
+// page itself and the auth endpoints. /members/admin also needs editor 2FA (admin/_middleware.js).
 
 import { currentMember } from "../_lib/auth.js";
 import { json } from "../_lib/access.js";
 
-const OPEN = [/^\/members\/login(\.html)?$/, /^\/members\/api\/auth\//, /^\/members\/admin(\/|$)/];
+const OPEN = [/^\/members\/login(\.html)?$/, /^\/members\/api\/auth\//];
 
 export async function onRequest(context) {
   const { request, env, next, data } = context;
@@ -23,6 +23,7 @@ export async function onRequest(context) {
   }
 
   data.user = m.user;
+  data.sess = m.sess;
   const res = await next();
   const out = new Response(res.body, res);
   out.headers.set("Cache-Control", "private, no-store");
