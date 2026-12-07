@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 1:43 PM ET
+Updated: 2026-12-07 1:45 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -108,7 +108,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 ## Open items
 - [x] `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables checked Dec 7 — not present, nothing to delete.
 - [x] Typo .com account Brock used once — removed/turned off in Member Accounts.
-- Gov: request site access with the exact email on EDITOR_EMAILS, Brock approves, Gov sets up 2FA on first visit to /members/admin/ and saves the backup codes (Brock will do this with him).
+- Gov: request site access with the exact email on EDITOR_EMAILS, Brock approves, Gov sets up 2FA on first visit to /members/admin/ and saves the backup codes. Plan: Brock will handle Gov's and Nano's access/2FA and walk them through /members/admin/ in person at the Saturday meeting, unless it's done sooner.
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
 - Member accounts: only Brock and Nano had ever signed in, so there is no migration. Everyone else requests access at https://www.cvma50-2.org/member-access.html (not "Add a member"); officers approve on /members/admin/. Moxie should use a personal email, not moxie@.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
@@ -119,7 +119,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Next step
 - Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
-- Phase 6: take the CEB doc to the CEB; if approved, set a reminder to change renewal settings before Oct 26, 2027.
+- Phase 6: CEB proposal sent via GroupMe, waiting on the CEB to act on it. Once approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
 Resume prompt: "Resume the CVMA 50-2 website from BUILD-NOTES.md. Attach brockjwilley-dev/cvma50-2.org and start with the next step."
