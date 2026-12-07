@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-06 9:30 PM ET
+Updated: 2026-12-06 9:40 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -80,7 +80,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 3. Move to Cloudflare + member login + private meeting calendar (PRs #13-16)
 - [x] 4. Calendar/content fixes + Cloudflare cleanup (PR #18, Dec 4)
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
-- [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; real-member test + migration still open)
+- [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; no migration needed, members request access)
 - [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6). Facebook link PR #24.
 - [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Gov/Nano still need accounts + 2FA.
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
@@ -103,13 +103,14 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Dec 12, 2026 meeting (Seaford VFW) is on the member calendar.
 - [x] Members guide doc made (Claude Doc "CVMA 50-2 Members Site: Getting Started", https://claude.ai/artifact/Hoqcuwvvb3ty42Z9CuEqdF). "Editors: 2FA" section added after the 5d cutover.
 - [x] Phase 5d cutover (see Editor 2FA above).
+- [x] "Chapter 50-2 Members" Zero Trust policy deleted; Zero Trust is now empty. Nano has a site account and is setting up editor 2FA.
 
 ## Open items
-- Zero Trust now has no apps; the old "Chapter 50-2 Members" policy can go once migration is done. Delete `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables if still set.
+- Delete `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables if still set.
 - If the typo .com account Brock used once is in Member Accounts, Turn off / Remove it.
-- Gov and Nano: request site access with the exact email on EDITOR_EMAILS, Brock approves, they set up 2FA on first visit to /members/admin/ and save their backup codes.
+- Gov: request site access with the exact email on EDITOR_EMAILS, Brock approves, Gov sets up 2FA on first visit to /members/admin/ and saves the backup codes (Brock will do this with him).
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
-- Move existing members to site accounts: Brock is sending everyone https://www.cvma50-2.org/member-access.html to request access (not "Add a member"). Moxie should use a personal email, not moxie@. Officers approve on /members/admin/; then delete the old "Chapter 50-2 Members" Zero Trust policy.
+- Member accounts: only Brock and Nano had ever signed in, so there is no migration. Everyone else requests access at https://www.cvma50-2.org/member-access.html (not "Add a member"); officers approve on /members/admin/. Moxie should use a personal email, not moxie@.
 - Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
 - Zeffy: LRRP page shows in public Google results; check for an unlisted setting.
 - Waiting on Nano: photos, chapter history, calendar editors.
@@ -117,7 +118,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
-- Approve member access requests as they come in (Gov and Nano need site accounts before they can edit).
+- Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
 - Phase 6: take the CEB doc to the CEB; if approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
