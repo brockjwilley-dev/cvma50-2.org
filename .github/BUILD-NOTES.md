@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 1:39 PM ET
+Updated: 2026-12-07 1:42 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -32,7 +32,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Documents stay in Google Drive (share "Anyone with the link", Viewer); only the links live on the site. Never link rosters, phone lists or finances.
 - Dec 6 decision (Brock): chapter meeting minutes may be linked as is on /members (members already see the Treasurer report at meetings). Link the whole folder "CVMA 50-2 CHAPTER MEETING MINUTES". Bylaws: use "50-2 approved bylaws.pdf" (May 27, Incorporation folder) until the chapter reviews Load's Dec 4 "CVMA 50-2 Bylaws.pdf". Also post "CVMA DONATION REQUEST LETTER PDF.pdf" under Forms. Keep off: Treasurer ledger/compliance files, bank minutes, Zeffy exports, patch agreements/applications, CEB minutes. Brock sets the Drive sharing and adds the links on /members/admin/.
 - Functions: functions/_lib/access.js (shared Access JWT check, used by calendar too), functions/_lib/content.js, functions/members/api/content.js (GET, any member), functions/members/admin/api/content.js (GET/PUT, editors only).
-- Editor check (since Phase 5d): site sign-in + email in Pages variable `EDITOR_EMAILS` (comma separated; emails never in this repo) + authenticator-app 2FA. Cloudflare Access is no longer used; `ACCESS_AUD_ADMIN` is unused and can be deleted.
+- Editor check (since Phase 5d): site sign-in + email in Pages variable `EDITOR_EMAILS` (comma separated; emails never in this repo) + authenticator-app 2FA. Cloudflare Access is no longer used; `ACCESS_AUD_ADMIN` was unused and has been deleted (confirmed Dec 7: Pages variables are now only `EDITOR_EMAILS`, `MEMBER_CAL_ICS`, `PASSWORD_PEPPER`).
 - Done Dec 6: KV `cvma50-2-members` bound as MEMBERS_KV, EDITOR_EMAILS set (3 editors). The Access app/policy used at first were removed in the 5d cutover.
 - Setup reference (if it ever needs redoing):
   1. Workers & Pages > KV > create namespace `cvma50-2-members`. Pages project cvma50-2 > Settings > Bindings > add KV binding `MEMBERS_KV` -> that namespace (Production and Preview).
@@ -106,7 +106,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] "Chapter 50-2 Members" Zero Trust policy deleted; Zero Trust is now empty. Nano has a site account and is setting up editor 2FA.
 
 ## Open items
-- Delete `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables if still set.
+- [x] `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables checked Dec 7 — not present, nothing to delete.
 - If the typo .com account Brock used once is in Member Accounts, Turn off / Remove it.
 - Gov: request site access with the exact email on EDITOR_EMAILS, Brock approves, Gov sets up 2FA on first visit to /members/admin/ and saves the backup codes (Brock will do this with him).
 - Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
