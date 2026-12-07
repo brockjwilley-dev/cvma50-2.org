@@ -76,7 +76,7 @@ export async function getUser(env, email) {
 }
 
 export async function putUser(env, u) {
-  const meta = { n: u.name.slice(0, 80), r: (u.road || "").slice(0, 60), s: u.status, c: u.created, l: u.lastLogin || null, m: !!u.mustChange };
+  const meta = { n: u.name.slice(0, 80), r: (u.road || "").slice(0, 60), s: u.status, c: u.created, l: u.lastLogin || null, m: !!u.mustChange, t: !!u.totp };
   await env.MEMBERS_KV.put("user:" + u.email, JSON.stringify(u), { metadata: meta });
 }
 
@@ -87,7 +87,7 @@ export async function listUsers(env) {
     const page = await env.MEMBERS_KV.list({ prefix: "user:", cursor });
     for (const k of page.keys) {
       const m = k.metadata || {};
-      out.push({ email: k.name.slice(5), name: m.n || "", road: m.r || "", status: m.s || "pending", created: m.c || null, lastLogin: m.l || null, mustChange: !!m.m });
+      out.push({ email: k.name.slice(5), name: m.n || "", road: m.r || "", status: m.s || "pending", created: m.c || null, lastLogin: m.l || null, mustChange: !!m.m, has2fa: !!m.t });
     }
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
@@ -117,7 +117,7 @@ export async function endSession(request, env) {
   if (token && /^[0-9a-f]{64}$/.test(token)) await env.MEMBERS_KV.delete("sess:" + (await sha256(token)));
 }
 
-// Returns { user, renewCookie } for a signed-in active member, or null.
+// Returns { user, renewCookie, sess: { key, s } } for a signed-in active member, or null.
 export async function currentMember(request, env) {
   if (!env.MEMBERS_KV) return null;
   const token = readCookie(request, COOKIE);
@@ -135,10 +135,11 @@ export async function currentMember(request, env) {
   let renewCookie = null;
   const ttl = SESSION_DAYS * 86400;
   if (s.exp - Date.now() < (SESSION_DAYS - RENEW_AFTER_DAYS) * 86400e3) {
-    await env.MEMBERS_KV.put(key, JSON.stringify({ ...s, exp: Date.now() + ttl * 1000 }), { expirationTtl: ttl });
+    s.exp = Date.now() + ttl * 1000;
+    await env.MEMBERS_KV.put(key, JSON.stringify(s), { expirationTtl: ttl });
     renewCookie = sessionCookie(token, ttl);
   }
-  return { user, renewCookie };
+  return { user, renewCookie, sess: { key, s } };
 }
 
 // ---------- slowing down repeated failures ----------
@@ -164,10 +165,10 @@ export function sameOrigin(request) {
   return !o || o === new URL(request.url).origin;
 }
 
-// Only allow redirects back into the members area.
+// Only allow redirects back into the members area (the editor area checks 2FA itself).
 export function safeNext(v) {
   v = String(v || "");
-  return /^\/members\/[A-Za-z0-9\-_/.]*$/.test(v) && !v.startsWith("/members/admin") && !v.includes("..") ? v : "/members/";
+  return /^\/members\/[A-Za-z0-9\-_/.]*$/.test(v) && !v.includes("..") && !v.startsWith("/members/api/") ? v : "/members/";
 }
 
 export function redirect(location, cookie) {

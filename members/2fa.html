@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor 2FA | CVMA Chapter 50-2</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#111214">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CVMA 50-2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/style.css?v=14">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
+      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="nav">
+      <a href="/index.html">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/events.html">Events</a>
+      <a href="/support.html">Support &amp; Store</a>
+      <a href="/resources.html">Veteran Resources</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/members/" aria-current="page">Members</a>
+      <a class="cta" href="/join.html">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Editor 2FA</h1>
+    <p>A code from your phone keeps the editor safe &middot; <a href="/members/">Back to Members</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="auth-box twofa" id="box"><p>Loading&hellip;</p></div>
+  </div>
+</section>
+
+<script src="/assets/js/qrcode.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('box'), st = null;
+  var q = new URLSearchParams(location.search), next = q.get('next') || '/members/admin/';
+  if (!/^\/members\/[A-Za-z0-9\-_\/.]*$/.test(next) || next.indexOf('..') >= 0) next = '/members/admin/';
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function api(body) {
+    return fetch('/members/api/2fa', body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong. Reload and try again.'); return j; }); });
+  }
+  function codeForm(label, btnText, hint) {
+    return '<form id="code-form" autocomplete="off">' +
+      '<div class="field"><label for="code">' + label + '</label>' +
+      '<input id="code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required autofocus></div>' +
+      '<label class="check"><input type="checkbox" id="remember" checked> Remember this device for 30 days</label>' +
+      '<p class="small-print">Only tick this on your own phone or computer, never a shared one.</p>' +
+      '<div id="err"></div><button class="btn btn-red" type="submit">' + btnText + '</button>' +
+      (hint ? '<p class="small-print">' + hint + '</p>' : '') + '</form>';
+  }
+  function onCode(action, done) {
+    document.getElementById('code-form').onsubmit = function (e) {
+      e.preventDefault();
+      var b = this.querySelector('button'); b.disabled = true;
+      api({ action: action, code: document.getElementById('code').value, remember: document.getElementById('remember').checked })
+        .then(done).catch(function (err) {
+          document.getElementById('err').innerHTML = '<p class="notice">' + esc(err.message) + '</p>';
+          b.disabled = false; document.getElementById('code').select();
+        });
+    };
+  }
+  function showCodes(codes, intro) {
+    box.innerHTML = '<h2>Save your backup codes</h2><p>' + intro + '</p>' +
+      '<ol class="backup-codes">' + codes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol>' +
+      '<p>Each code works once, if your phone is lost or replaced. Keep them somewhere safe (a password manager, or printed in your desk). They are only shown this once.</p>' +
+      '<div class="btn-row btn-left"><button class="btn btn-dark" type="button" id="copy">Copy</button><button class="btn btn-dark" type="button" id="print">Print</button>' +
+      '<a class="btn btn-red" href="' + esc(next) + '">I saved them &ndash; continue</a></div>';
+    document.getElementById('copy').onclick = function () {
+      var t = 'CVMA 50-2 editor backup codes\n' + codes.join('\n'), b = this;
+      navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; });
+    };
+    document.getElementById('print').onclick = function () { window.print(); };
+  }
+
+  function setup() {
+    box.innerHTML = '<h2>Turn on 2FA</h2>' +
+      '<p>Editors need a 6-digit code from an authenticator app to open the editor. You set this up once.</p>' +
+      '<ol class="steps"><li>Install an authenticator app on your phone if you don&rsquo;t have one: <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> or <strong>Authy</strong> (iPhone&rsquo;s built-in Passwords app works too).</li>' +
+      '<li>Tap the button below to get your QR code.</li></ol>' +
+      '<div id="err"></div><button class="btn btn-red" type="button" id="start">Show my QR code</button>';
+    document.getElementById('start').onclick = function () {
+      var b = this; b.disabled = true;
+      api({ action: 'start' }).then(scan).catch(function (err) { document.getElementById('err').innerHTML = '<p class="notice">' + esc(err.message) + '</p>'; b.disabled = false; });
+    };
+  }
+  function scan(j) {
+    var qr = qrcode(0, 'M'); qr.addData(j.uri); qr.make();
+    box.innerHTML = '<h2>Scan this with your app</h2>' +
+      '<p>In the app tap <strong>+</strong> (or &ldquo;Add account&rdquo;) and scan:</p>' +
+      '<div class="qr">' + qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true }) + '</div>' +
+      '<p class="small-print">On this phone already? <a href="' + esc(j.uri) + '">Open it in your authenticator app</a>. ' +
+      'Can&rsquo;t scan? Choose &ldquo;Enter a setup key&rdquo; and type <code class="key">' + esc(j.secret) + '</code> (time-based).</p>' +
+      codeForm('Then type the 6-digit code the app shows for CVMA 50-2', 'Turn on 2FA', 'The code changes every 30 seconds. This screen times out after 20 minutes.');
+    onCode('confirm', function (r) { showCodes(r.codes, '2FA is on. Here are 8 backup codes:'); });
+  }
+  function verify() {
+    box.innerHTML = '<h2>Enter your code</h2><p>Open your authenticator app and type the 6-digit code for <strong>CVMA 50-2</strong>.</p>' +
+      codeForm('Code', 'Continue', 'No phone? Type one of your backup codes instead (like k7mq-3xpw). Lost both? Ask another editor to reset your 2FA from Member Accounts.');
+    onCode('verify', function (r) {
+      if (r.used === 'backup' && r.backupLeft < 3) {
+        st.backupLeft = r.backupLeft;
+        box.innerHTML = '<h2>Backup code used</h2><p class="notice">You have ' + r.backupLeft + ' backup code' + (r.backupLeft === 1 ? '' : 's') + ' left. Get new ones below.</p>';
+        settings(); return;
+      }
+      location.href = next;
+    });
+  }
+  function settings() {
+    box.insertAdjacentHTML('beforeend', '<h2>2FA is on</h2><p>For <strong>' + esc(st.email) + '</strong>. Backup codes left: <strong>' + st.backupLeft + '</strong> of 8.' +
+      (st.remembered ? ' This device is remembered.' : '') + '</p>' +
+      '<div class="btn-row btn-left"><a class="btn btn-red" href="' + esc(next) + '">Open the editor</a>' +
+      '<button class="btn btn-dark" type="button" id="new-codes">Get new backup codes</button>' +
+      (st.remembered ? '<button class="btn btn-dark" type="button" id="forget">Forget this device</button>' : '') + '</div>' +
+      '<p class="small-print">New phone? Ask another editor to reset your 2FA in Member Accounts, then set it up again here.</p>');
+    document.getElementById('new-codes').onclick = function () {
+      if (!confirm('Make 8 new backup codes? Your old ones stop working.')) return;
+      api({ action: 'codes' }).then(function (r) { showCodes(r.codes, 'Your new backup codes (the old ones no longer work):'); }).catch(function (err) { alert(err.message); });
+    };
+    var f = document.getElementById('forget');
+    if (f) f.onclick = function () { api({ action: 'forget' }).then(function () { location.reload(); }); };
+  }
+
+  api().then(function (j) {
+    st = j;
+    if (!j.editor) { box.innerHTML = '<p class="notice">2FA is only for the officers who edit the Members page.</p><p><a href="/members/">Back to Members</a></p>'; return; }
+    if (!j.enrolled) return setup();
+    if (!j.verified) return verify();
+    box.innerHTML = ''; settings();
+  }).catch(function (err) { box.innerHTML = '<p class="notice">' + esc(err.message) + '</p>'; });
+})();
+</script>
+
+<footer class="site-footer">
+  <div class="footer-banner"><img src="/assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>CVMA Chapter 50-2</h4>
+        <p>Combat Veterans Motorcycle Association&reg;<br>Supporting veterans in Kent &amp; Sussex County, Delaware</p>
+        <p><a href="https://www.facebook.com/share/g/1Fb81msGbL/" target="_blank" rel="noopener">Chapter 50-2 on Facebook</a></p>
+      </div>
+      <div>
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/events.html">Events</a></li>
+          <li><a href="/gallery.html">Gallery</a></li>
+          <li><a href="/support.html">Support &amp; Store</a></li>
+          <li><a href="/resources.html">Veteran Resources</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/join.html">Join</a></li>
+          <li><a href="/members/">Members</a></li>
+          <li><a href="/member-access.html">Member Access Request</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>National</h4>
+        <ul>
+          <li><a href="https://www.combatvet.us/" target="_blank" rel="noopener">CVMA National</a></li>
+          <li><a href="https://www.combatvet.us/links/chapters" target="_blank" rel="noopener">Chapter Map</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="crisis-foot"><strong>Veterans Crisis Line:</strong> dial <a href="tel:988">988</a> then press 1 &middot; text <a href="sms:838255">838255</a> &middot; <a href="https://www.veteranscrisisline.net/" target="_blank" rel="noopener">chat online</a></div>
+    <div class="footer-bottom">&copy; <span id="year"></span> CVMA Chapter 50-2. CVMA&reg; is a registered mark of the Combat Veterans Motorcycle Association. This is a chapter site; for official national information visit <a href="https://www.combatvet.us/" target="_blank" rel="noopener">combatvet.us</a>.</div>
+  </div>
+</footer>
+<script src="/assets/js/site.js"></script>
+</body>
+</html>

@@ -1,24 +1,19 @@
 // GET/PUT /members/admin/api/content  (officers only)
-// /members/admin* is its own Cloudflare Access application limited to the editors, and this
-// function also checks the signed-in email against EDITOR_EMAILS before reading or saving.
+// functions/members/admin/_middleware.js lets only signed-in editors who passed 2FA reach this,
+// and puts their email in data.editor.
 
-import { accessUser, isEditor, json } from "../../../_lib/access.js";
+import { json } from "../../../_lib/access.js";
 import { load, clean, CATEGORIES, KEY } from "../../../_lib/content.js";
 
-async function editor(request, env) {
-  const user = await accessUser(request, env, env.ACCESS_AUD_ADMIN);
-  return user && isEditor(user, env) ? user : null;
-}
-
-export async function onRequestGet({ request, env }) {
-  const user = await editor(request, env);
+export async function onRequestGet({ env, data }) {
+  const user = data.editor;
   if (!user) return json({ error: "Only chapter editors can open this page." }, 403);
   if (!env.MEMBERS_KV) return json({ error: "Storage is not connected yet (MEMBERS_KV)." }, 503);
   return json({ ...(await load(env)), categories: CATEGORIES, user });
 }
 
-export async function onRequestPut({ request, env }) {
-  const user = await editor(request, env);
+export async function onRequestPut({ request, env, data: ctx }) {
+  const user = ctx.editor;
   if (!user) return json({ error: "Only chapter editors can save." }, 403);
   if (!env.MEMBERS_KV) return json({ error: "Storage is not connected yet (MEMBERS_KV)." }, 503);
 
