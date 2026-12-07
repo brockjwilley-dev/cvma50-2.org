@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 1:45 PM ET
+Updated: 2026-12-07 1:50 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -104,6 +104,15 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Members guide doc made (Claude Doc "CVMA 50-2 Members Site: Getting Started", https://claude.ai/artifact/Hoqcuwvvb3ty42Z9CuEqdF). "Editors: 2FA" section added after the 5d cutover.
 - [x] Phase 5d cutover (see Editor 2FA above).
 - [x] "Chapter 50-2 Members" Zero Trust policy deleted; Zero Trust is now empty. Nano has a site account and is setting up editor 2FA.
+
+## Site polish (ease-of-use review, Dec 7)
+- [x] Open Graph + Twitter card meta tags added to all public pages (title/description mirror each page's own meta description, image is footer-banner.jpg). Fixes bare-link previews when the site is shared in GroupMe/Facebook/texts.
+- [x] Added robots.txt (disallows /members/, points to sitemap) and sitemap.xml for the public pages.
+- Backlog (not done, no urgency):
+  - Gallery is hand-edited HTML (copy a `<figure>` block per photo) — fine now, but once Nano's photos land in bulk this gets tedious/error-prone for a non-technical editor. Consider a small JSON/JS-driven gallery so adding a photo is drop-file + one line.
+  - Homepage "2027 Poker Run" callout still says "Details coming soon" — either fill in real details when known or pull the callout so it doesn't look stale to a first-time visitor.
+  - No FAQ page. Join page has good membership-type detail buried in prose; a short FAQ (dues, what to bring to an event, CVMA vs. "motorcycle club", how fast is the process) could cut down repeat contact-form questions.
+  - Gallery has no lightbox/click-to-enlarge, just a static grid — low-cost visual upgrade once there are more photos.
 
 ## Open items
 - [x] `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables checked Dec 7 — not present, nothing to delete.

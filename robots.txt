@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /members/
+Allow: /
+
+Sitemap: https://www.cvma50-2.org/sitemap.xml
