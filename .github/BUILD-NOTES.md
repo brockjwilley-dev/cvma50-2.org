@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 9:08 PM ET
+Updated: 2026-12-07 9:40 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -13,7 +13,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Public events calendar: chapter Google Calendar embedded in events.html.
 - Zeffy: Poker Chips form + shop embedded on support.html. Member-only campaigns (back patches, LRRP, memberships) are linked only on /members.
 - Logo: Chapter 50-2 ODL, licensed under National Bylaws 2.04(a). Footer "Vets Helping Vets" banner.
-- Stylesheet link is versioned (style.css?v=14). Bump on every CSS change.
+- CVMA National registered marks (from National's "Appendix A - Intellectual Property," 16 Jan 2026, which Brock has a copy of -- it's a registry list, not a usage/style guide): CVMA(R) Reg. 6080146; COMBAT VETERANS MOTORCYCLE ASSOCIATION(R) Reg. 5797011; COMBAT VETS ASSOCIATION(R) Reg. 6085367; AUXILIARY COMBAT VETS(R) Reg. 6436851; SUPPORTER COMBAT VETS(R) Reg. 6481462; plus registered logos FM Logo, Auxiliary Logo, Supporter Logo and "Skully" (the skull emblem). "CVMA" standing alone is itself a registered mark, so marking it with (R) every time it appears (not just the full name) is correct. If "Skully" is ever used as a name in site copy, it needs the mark too. combatvet.us has no public brand/style guide; bylaws and brand rules are members-only (forum/login).
+- Stylesheet link is versioned (style.css?v=15). Bump on every CSS change.
 - functions/_middleware.js returns 404 for /.github, /functions, README.md.
 
 ## Members area (Phase 3, done Dec 4)
@@ -114,6 +115,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Canonical `<link rel="canonical">` tags added to all public pages (points to the www.cvma50-2.org version of each page) — avoids split SEO ranking between the apex and www domains.
 - [x] Added `_headers` (Cloudflare Pages) with basic security headers: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. No CSP yet — the site pulls in Google Fonts, a Google Calendar iframe and Zeffy embeds, and a wrong CSP could silently break one of those; would need to test live before adding one.
 - [x] A CEB member logged in and flagged the header logo text ("CVMA 50-2" at the top of every page) was missing the registered trademark mark. Fixed to "CVMA&reg; 50-2" across all public pages and the members area (15 files).
+- [x] Follow-up: the &reg; looked oversized in bold headings. Added a `.tm` CSS class (50% size, superscript) and applied it to the header brand text and the footer "CVMA Chapter 50-2" heading (which was also missing the mark). Also added the mark to the footer copyright line's first "CVMA Chapter 50-2" mention (the sentence right after it, "CVMA&reg; is a registered mark...", already had one).
 - Backlog (not done, no urgency):
   - Gallery is hand-edited HTML (copy a `<figure>` block per photo) — fine now, but once Nano's photos land in bulk this gets tedious/error-prone for a non-technical editor. Consider a small JSON/JS-driven gallery so adding a photo is drop-file + one line.
   - Homepage "2027 Poker Run" callout: actual date/venue (Apr 24, 2027, Revelation Brewery) are already correct; only the flyer/registration details are pending, so this is accurate as-is, not stale. No action unless Brock wants it rephrased.
