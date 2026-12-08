@@ -23,7 +23,7 @@
   <div class="wrap">
     <a class="brand" href="/index.html">
       <img src="/assets/img/logo.png?v=2" alt="CVMA Chapter 50-2 emblem">
-      <span class="brand-text"><strong>CVMA 50-2</strong><span>Delaware</span></span>
+      <span class="brand-text"><strong>CVMA&reg; 50-2</strong><span>Delaware</span></span>
     </a>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="nav">
@@ -118,7 +118,7 @@
     onCode('confirm', function (r) { showCodes(r.codes, '2FA is on. Here are 8 backup codes:'); });
   }
   function verify() {
-    box.innerHTML = '<h2>Enter your code</h2><p>Open your authenticator app and type the 6-digit code for <strong>CVMA 50-2</strong>.</p>' +
+    box.innerHTML = '<h2>Enter your code</h2><p>Open your authenticator app and type the 6-digit code for <strong>CVMA&reg; 50-2</strong>.</p>' +
       codeForm('Code', 'Continue', 'No phone? Type one of your backup codes instead (like k7mq-3xpw). Lost both? Ask another editor to reset your 2FA from Member Accounts.');
     onCode('verify', function (r) {
       if (r.used === 'backup' && r.backupLeft < 3) {

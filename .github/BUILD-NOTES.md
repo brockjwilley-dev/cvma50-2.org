@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 2:00 PM ET
+Updated: 2026-12-07 9:08 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -113,6 +113,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Checked: Cloudflare Web Analytics is already running for cvma50-2.org (automatic setup, picking up traffic already). Nothing to add.
 - [x] Canonical `<link rel="canonical">` tags added to all public pages (points to the www.cvma50-2.org version of each page) — avoids split SEO ranking between the apex and www domains.
 - [x] Added `_headers` (Cloudflare Pages) with basic security headers: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. No CSP yet — the site pulls in Google Fonts, a Google Calendar iframe and Zeffy embeds, and a wrong CSP could silently break one of those; would need to test live before adding one.
+- [x] A CEB member logged in and flagged the header logo text ("CVMA 50-2" at the top of every page) was missing the registered trademark mark. Fixed to "CVMA&reg; 50-2" across all public pages and the members area (15 files).
 - Backlog (not done, no urgency):
   - Gallery is hand-edited HTML (copy a `<figure>` block per photo) — fine now, but once Nano's photos land in bulk this gets tedious/error-prone for a non-technical editor. Consider a small JSON/JS-driven gallery so adding a photo is drop-file + one line.
   - Homepage "2027 Poker Run" callout: actual date/venue (Apr 24, 2027, Revelation Brewery) are already correct; only the flyer/registration details are pending, so this is accurate as-is, not stale. No action unless Brock wants it rephrased.
