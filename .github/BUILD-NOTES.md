@@ -134,7 +134,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Next step
 - Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
-- EDITOR_EMAILS (Cloudflare Pages env var, Brock to set): add catfish@cvma50-2.org to the existing killswitch@/gov@/nano@ list, so Derek "Catfish" Minisci (XO) can sign in to /members/admin/ and set up 2FA. TJ (SAA) was not asked for admin access.
+- [x] EDITOR_EMAILS updated (Dec 14): catfish@cvma50-2.org added alongside killswitch@/gov@/nano@. Derek hasn't registered a site account yet — Brock to reach out so he requests access at /member-access.html, then Brock approves and Derek sets up 2FA at /members/admin/. TJ (SAA) was not asked for admin access.
 - TJ (tj@cvma50-2.org) is being set up in Workspace; no site/admin account needed unless asked.
 - Phase 6: CEB proposal sent via GroupMe, waiting on the CEB to act on it. Once approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
