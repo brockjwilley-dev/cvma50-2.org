@@ -85,7 +85,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6). Facebook link PR #24.
 - [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Gov/Nano still need accounts + 2FA.
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
-- [ ] 7. Officer update after the December election
+- [x] 7. Officer update after the December election (XO + SAA, PR #TBD, Dec 14)
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
@@ -93,7 +93,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - No member counts or chapter finances on the site (501(c)(19) 75% concern, per Secretary Nano).
 - Meeting day/time/location only on /members (behind login), never on public pages.
 - Never publish the chapter mailing address from the minutes (a home address).
-- Officers on About: Commander Nick "Gov" Acord; Secretary Ed "Nano" Nanola; Staff: PRO Mark "Negotiator" Belfiore, Chaplain Harry "Rawhide" Smith, Quartermaster John "Papa Smurf" Mears, Webmaster Brock "Kill Switch" Willey, Auxiliary Liaison MJ "Moxie" Belfiore. XO, Treasurer, SAA posted after the December election.
+- Officers on About: Commander Nick "Gov" Acord; Secretary Ed "Nano" Nanola; XO Derek "Catfish" Minisci (catfish@cvma50-2.org); Sergeant at Arms TJ Soriano (tj@cvma50-2.org, no road name); Staff: PRO Mark "Negotiator" Belfiore, Chaplain Harry "Rawhide" Smith, Quartermaster John "Papa Smurf" Mears, Webmaster Brock "Kill Switch" Willey, Auxiliary Liaison MJ "Moxie" Belfiore. Treasurer still posted after the December election.
 - Sponsors: Viking Bags. No tiers. Veterans Golfer Association on hold.
 - 2027 events: Poker Run Sat Apr 24, 2027 at Revelation Brewery, June Aux food drive, Aug Veteran Suicide Memorial Ride, Oct food drive, Nov Friendsgiving, Dec Christmas party.
 - Photos: 1600px, strip EXIF/GPS, blur house numbers/plates. No names of veterans helped.
@@ -134,6 +134,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Next step
 - Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
+- EDITOR_EMAILS (Cloudflare Pages env var, Brock to set): add catfish@cvma50-2.org to the existing killswitch@/gov@/nano@ list, so Derek "Catfish" Minisci (XO) can sign in to /members/admin/ and set up 2FA. TJ (SAA) was not asked for admin access.
+- TJ (tj@cvma50-2.org) is being set up in Workspace; no site/admin account needed unless asked.
 - Phase 6: CEB proposal sent via GroupMe, waiting on the CEB to act on it. Once approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
 
