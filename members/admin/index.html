@@ -80,6 +80,11 @@
       <div id="officers"></div>
       <p><button class="btn" type="button" id="add-officer">+ Add officer</button> <button class="btn" type="button" id="import-officers">Load current About page roster</button></p>
 
+      <h2 style="margin-top:2em">Gallery Photos</h2>
+      <p class="lead">Shown on the public <a href="/gallery.html" target="_blank">Gallery page</a>. The image file itself has to already be uploaded to <code>assets/img/photos/</code> in the site repo (ask Brock, or do it via PR) &mdash; this just controls which ones show, their order, and their captions. File names only (no folders or web addresses), e.g. <code>region3-rally-2026-1.jpg</code>.</p>
+      <div id="photos"></div>
+      <p><button class="btn" type="button" id="add-photo">+ Add photo</button> <button class="btn" type="button" id="import-photos">Load current Gallery page photos</button></p>
+
       <h2 style="margin-top:2em">Documents &amp; Links</h2>
       <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
       <div id="links"></div>
@@ -119,6 +124,13 @@
       '<label>Email (optional)<input type="email" name="email" maxlength="200" value="' + esc(o.email) + '"></label>' +
       '<button class="remove" type="button">Delete this officer</button></div>';
   }
+  function photoRow(p) {
+    return '<div class="editor-row" data-id="' + esc(p.id) + '">' +
+      '<label>File name in assets/img/photos/<input type="text" name="file" maxlength="120" value="' + esc(p.file) + '" placeholder="region3-rally-2026-1.jpg"></label>' +
+      '<label>Title<input type="text" name="title" maxlength="120" value="' + esc(p.title) + '"></label>' +
+      '<label>Caption (optional)<input type="text" name="caption" maxlength="300" value="' + esc(p.caption) + '"></label>' +
+      '<button class="remove" type="button">Delete this photo</button></div>';
+  }
   function linkRow(l) {
     return '<div class="editor-row" data-id="' + esc(l.id) + '">' +
       '<div class="row2"><label>Title<input type="text" name="title" maxlength="120" value="' + esc(l.title) + '"></label>' +
@@ -132,6 +144,7 @@
     $('ann').innerHTML = state.announcements.map(annRow).join('');
     $('links').innerHTML = state.links.map(linkRow).join('');
     $('officers').innerHTML = state.officers.map(officerRow).join('');
+    $('photos').innerHTML = state.photos.map(photoRow).join('');
   }
   function collect() {
     var val = function (row, n) { var el = row.querySelector('[name=' + n + ']'); return el.type === 'checkbox' ? el.checked : el.value; };
@@ -145,6 +158,9 @@
       }),
       officers: [].map.call($('officers').children, function (r) {
         return { id: r.dataset.id, group: val(r, 'group'), role: val(r, 'role'), name: val(r, 'name'), email: val(r, 'email') };
+      }),
+      photos: [].map.call($('photos').children, function (r) {
+        return { id: r.dataset.id, file: val(r, 'file'), title: val(r, 'title'), caption: val(r, 'caption') };
       })
     };
   }
@@ -178,6 +194,18 @@
     seed.forEach(function (o) { $('officers').insertAdjacentHTML('beforeend', officerRow(o)); });
     dirty = true; $('saved').textContent = 'Unsaved changes &mdash; review, then Save changes.';
   };
+  $('add-photo').onclick = function () { $('photos').insertAdjacentHTML('beforeend', photoRow({ id: '', file: '', title: '', caption: '' })); $('photos').lastElementChild.querySelector('input[name=file]').focus(); dirty = true; $('saved').textContent = 'Unsaved changes'; };
+  $('import-photos').onclick = function () {
+    if (state.photos.length && !window.confirm('This adds the current Gallery page photos below any already listed here. Continue?')) return;
+    var seed = [
+      { file: 'state-meeting-2026.jpg', title: 'State Meeting, October 2026', caption: 'Members gathered for the Delaware CVMA State Meeting.' },
+      { file: 'food-drive-2025.jpg', title: 'Food Drive, July 2025', caption: 'Chapter bikes lined up at our summer food drive.' },
+      { file: 'veteran-visit-2025-1.jpg', title: 'Supporting a Local Veteran, May 2025', caption: "Members visiting a local veteran to offer the chapter's support." },
+      { file: 'veteran-visit-2025-2.jpg', title: 'Supporting a Local Veteran, May 2025', caption: 'Vets helping vets, one visit at a time.' }
+    ];
+    seed.forEach(function (p) { $('photos').insertAdjacentHTML('beforeend', photoRow(p)); });
+    dirty = true; $('saved').textContent = 'Unsaved changes &mdash; review, then Save changes.';
+  };
   $('save').onclick = function () {
     var btn = this; btn.disabled = true; $('saved').textContent = 'Saving…';
     fetch('/members/admin/api/content', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) })
@@ -185,7 +213,7 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.j.error || 'Could not save.');
         state.updated = res.j.updated; state.updatedBy = res.j.updatedBy;
-        state.announcements = res.j.announcements; state.links = res.j.links; state.officers = res.j.officers;
+        state.announcements = res.j.announcements; state.links = res.j.links; state.officers = res.j.officers; state.photos = res.j.photos;
         dirty = false; render(); savedNote();
       })
       .catch(function (err) { $('saved').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })

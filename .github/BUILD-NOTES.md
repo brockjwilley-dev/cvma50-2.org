@@ -87,6 +87,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
 - [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
 - [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
+- [x] 9. Editable gallery photo list (Phase 9, Dec 15)
 
 ## Editable officer roster (Phase 8, code Dec 15)
 - Extends the existing members-content KV record (used for announcements/links) with an `officers` array: { id, group ("Command"|"Staff"), role, name, email }. functions/_lib/content.js: `OFFICER_GROUPS`, clean()/load() updated.
@@ -95,7 +96,15 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - about.html: the officer cards are still hardcoded as a static fallback (`#officers-root`), but a small inline script fetches /api/officers on load and replaces that markup if KV has data. If the fetch fails or KV is empty, the static roster stays as-is — no broken page either way.
 - The "Treasurer will be posted after the election" note is NOT part of the officer data model; it's hardcoded in both the static fallback and the fetch-replace script, right after the Command group. If Treasurer gets filled in, that note needs removing in both places (static HTML and the about.html script) — not just the KV data.
 - [x] Migration done Dec 15: roster loaded + saved via /members/admin/, confirmed working — About page now serves officers from KV. Derek still hasn't registered a site account (see Phase 7 item).
-- Next: once editors start using this, consider the same KV-backed pattern for Events and Sponsors (flagged by Brock as the next candidates); Gallery photos and FAQ are lower priority. Compliance-sensitive wording (area wording, no-counts rule, trademark footer legend) and anything security-related stays code-only on purpose.
+- Next: once editors start using this, consider the same KV-backed pattern for Events and Sponsors (flagged by Brock as the next candidates); FAQ is lower priority. Compliance-sensitive wording (area wording, no-counts rule, trademark footer legend) and anything security-related stays code-only on purpose.
+
+## Editable gallery photo list (Phase 9, code Dec 15)
+- Same KV-backed pattern as officers (Phase 8), applied to the gallery. Adds a `photos` array to the members-content record: { id, file, title, caption }. `file` is validated as a plain file name only (no folders/URLs, jpg/jpeg/png/webp) to block path traversal.
+- This makes the photo *list, order, and captions* editable at /members/admin/ without a PR. It does NOT make raw image upload live-editable — the actual image file still has to land in `assets/img/photos/` via a PR first (HEIC converted to web JPG, resized ~1600px, EXIF/GPS stripped, plates/house numbers blurred, per the usual photo rules). Once the file is in the repo, adding/removing/reordering/captioning it is just an admin save.
+- New public read-only endpoint functions/api/gallery.js (GET, no auth) returns `{ photos: [...] }` from KV.
+- gallery.html: the 4 existing photo `<figure>` blocks are kept as a static fallback (`#gallery-root`); an inline script fetches /api/gallery and replaces that markup if KV has data, same fail-safe pattern as about.html/officers.
+- "Load current Gallery page photos" button in the admin UI seeds the editor with today's 4 static photos for migration (same one-time-click pattern as officers).
+- Prompted by: Brock found ~69 unprocessed event photos (Region 3 Rally, DC Veterans Day Ride) in the chapter Google Drive "Photo Dumps" folder, uploaded by the Treasurer Dec 8 — this is still pending: photos need picking/converting/blurring before they can be added as entries.
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).

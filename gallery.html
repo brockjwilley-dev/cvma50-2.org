@@ -52,8 +52,9 @@
 
 <section>
   <div class="wrap">
-    <!-- Add photos to assets/img/photos/ and copy a <figure class="photo"> block. -->
-    <div class="photo-grid">
+    <!-- Static fallback if /api/gallery doesn't return photos. New photos: upload the image file via PR
+         (assets/img/photos/), then add it at /members/admin/ — no PR needed for captions/ordering after that. -->
+    <div class="photo-grid" id="gallery-root">
       <figure class="photo"><img src="assets/img/photos/state-meeting-2026.jpg" alt="State Meeting, October 2026: Members gathered for the Delaware CVMA State Meeting." loading="lazy"><figcaption><strong>State Meeting, October 2026</strong><span>Members gathered for the Delaware CVMA State Meeting.</span></figcaption></figure>
       <figure class="photo"><img src="assets/img/photos/food-drive-2025.jpg" alt="Food Drive, July 2025: Chapter bikes lined up at our summer food drive." loading="lazy"><figcaption><strong>Food Drive, July 2025</strong><span>Chapter bikes lined up at our summer food drive.</span></figcaption></figure>
       <figure class="photo"><img src="assets/img/photos/veteran-visit-2025-1.jpg" alt="Supporting a Local Veteran, May 2025: Members visiting a local veteran to offer the chapter's support." loading="lazy"><figcaption><strong>Supporting a Local Veteran, May 2025</strong><span>Members visiting a local veteran to offer the chapter's support.</span></figcaption></figure>
@@ -61,6 +62,21 @@
     </div>
   </div>
 </section>
+
+<script>
+(function () {
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function card(p) {
+    var alt = esc(p.title) + (p.caption ? ': ' + esc(p.caption) : '');
+    return '<figure class="photo"><img src="assets/img/photos/' + esc(p.file) + '" alt="' + alt + '" loading="lazy">' +
+      '<figcaption><strong>' + esc(p.title) + '</strong>' + (p.caption ? '<span>' + esc(p.caption) + '</span>' : '') + '</figcaption></figure>';
+  }
+  fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !Array.isArray(j.photos) || !j.photos.length) return; // keep the static grid above
+    document.getElementById('gallery-root').innerHTML = j.photos.map(card).join('');
+  }).catch(function () { /* keep the static grid above */ });
+})();
+</script>
 
 <footer class="site-footer">
   <div class="footer-banner"><img src="assets/img/footer-banner.jpg" alt="CVMA Auxiliary, Full Member and Supporter emblems over an American flag, with the words Vets Helping Vets" width="1600" height="562" loading="lazy"></div>
