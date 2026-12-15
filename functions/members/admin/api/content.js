@@ -3,13 +3,13 @@
 // and puts their email in data.editor.
 
 import { json } from "../../../_lib/access.js";
-import { load, clean, CATEGORIES, KEY } from "../../../_lib/content.js";
+import { load, clean, CATEGORIES, OFFICER_GROUPS, KEY } from "../../../_lib/content.js";
 
 export async function onRequestGet({ env, data }) {
   const user = data.editor;
   if (!user) return json({ error: "Only chapter editors can open this page." }, 403);
   if (!env.MEMBERS_KV) return json({ error: "Storage is not connected yet (MEMBERS_KV)." }, 503);
-  return json({ ...(await load(env)), categories: CATEGORIES, user });
+  return json({ ...(await load(env)), categories: CATEGORIES, officerGroups: OFFICER_GROUPS, user });
 }
 
 export async function onRequestPut({ request, env, data: ctx }) {

@@ -75,6 +75,11 @@
       <div id="ann"></div>
       <p><button class="btn" type="button" id="add-ann">+ Add announcement</button></p>
 
+      <h2 style="margin-top:2em">Chapter Officers</h2>
+      <p class="lead">Shown on the public <a href="/about.html" target="_blank">About page</a>. "Group" controls which heading they appear under. Email is optional &mdash; leave it blank to show no email link.</p>
+      <div id="officers"></div>
+      <p><button class="btn" type="button" id="add-officer">+ Add officer</button> <button class="btn" type="button" id="import-officers">Load current About page roster</button></p>
+
       <h2 style="margin-top:2em">Documents &amp; Links</h2>
       <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
       <div id="links"></div>
@@ -90,7 +95,7 @@
 
 <script>
 (function () {
-  var state = null, cats = [], dirty = false;
+  var state = null, cats = [], groups = [], dirty = false;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
   function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
@@ -105,6 +110,15 @@
       '<label><input type="checkbox" name="pinned"' + (a.pinned ? ' checked' : '') + '> Pin to top</label></div>' +
       '<button class="remove" type="button">Delete this announcement</button></div>';
   }
+  function officerRow(o) {
+    return '<div class="editor-row" data-id="' + esc(o.id) + '">' +
+      '<div class="row2"><label>Group<select name="group">' + groups.map(function (g) {
+        return '<option' + (g === (o.group || 'Staff') ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Role / title<input type="text" name="role" maxlength="80" value="' + esc(o.role) + '"></label></div>' +
+      '<label>Name (as shown, e.g. Nick "Gov" Acord)<input type="text" name="name" maxlength="100" value="' + esc(o.name) + '"></label>' +
+      '<label>Email (optional)<input type="email" name="email" maxlength="200" value="' + esc(o.email) + '"></label>' +
+      '<button class="remove" type="button">Delete this officer</button></div>';
+  }
   function linkRow(l) {
     return '<div class="editor-row" data-id="' + esc(l.id) + '">' +
       '<div class="row2"><label>Title<input type="text" name="title" maxlength="120" value="' + esc(l.title) + '"></label>' +
@@ -117,6 +131,7 @@
   function render() {
     $('ann').innerHTML = state.announcements.map(annRow).join('');
     $('links').innerHTML = state.links.map(linkRow).join('');
+    $('officers').innerHTML = state.officers.map(officerRow).join('');
   }
   function collect() {
     var val = function (row, n) { var el = row.querySelector('[name=' + n + ']'); return el.type === 'checkbox' ? el.checked : el.value; };
@@ -127,6 +142,9 @@
       }),
       links: [].map.call($('links').children, function (r) {
         return { id: r.dataset.id, title: val(r, 'title'), url: val(r, 'url'), category: val(r, 'category'), note: val(r, 'note') };
+      }),
+      officers: [].map.call($('officers').children, function (r) {
+        return { id: r.dataset.id, group: val(r, 'group'), role: val(r, 'role'), name: val(r, 'name'), email: val(r, 'email') };
       })
     };
   }
@@ -143,6 +161,23 @@
 
   $('add-ann').onclick = function () { $('ann').insertAdjacentHTML('afterbegin', annRow({ id: '', title: '', body: '', date: today() })); $('ann').querySelector('input').focus(); };
   $('add-link').onclick = function () { $('links').insertAdjacentHTML('beforeend', linkRow({ id: '', title: '', url: '', note: '' })); $('links').lastElementChild.querySelector('input').focus(); };
+  $('add-officer').onclick = function () { $('officers').insertAdjacentHTML('beforeend', officerRow({ id: '', group: 'Staff', role: '', name: '', email: '' })); $('officers').lastElementChild.querySelector('input[name=role]').focus(); dirty = true; $('saved').textContent = 'Unsaved changes'; };
+  $('import-officers').onclick = function () {
+    if (state.officers.length && !window.confirm('This adds the current About page roster below any officers already listed here. Continue?')) return;
+    var seed = [
+      { group: 'Command', role: 'Chapter Commander', name: 'Nick "Gov" Acord', email: 'gov@cvma50-2.org' },
+      { group: 'Command', role: 'Chapter Secretary', name: 'Ed "Nano" Nanola', email: 'nano@cvma50-2.org' },
+      { group: 'Command', role: 'Executive Officer', name: 'Derek "Catfish" Minisci', email: 'catfish@cvma50-2.org' },
+      { group: 'Command', role: 'Sergeant at Arms', name: 'TJ Soriano', email: 'tj@cvma50-2.org' },
+      { group: 'Staff', role: 'Public Relations Officer', name: 'Mark "Negotiator" Belfiore', email: 'negotiator@cvma50-2.org' },
+      { group: 'Staff', role: 'Chaplain', name: 'Harry "Rawhide" Smith', email: 'rawhide@cvma50-2.org' },
+      { group: 'Staff', role: 'Quartermaster', name: 'John "Papa Smurf" Mears', email: 'papasmurf@cvma50-2.org' },
+      { group: 'Staff', role: 'Webmaster', name: 'Brock "Kill Switch" Willey', email: 'killswitch@cvma50-2.org' },
+      { group: 'Staff', role: 'Auxiliary Liaison', name: 'MJ "Moxie" Belfiore', email: 'moxie@cvma50-2.org' }
+    ];
+    seed.forEach(function (o) { $('officers').insertAdjacentHTML('beforeend', officerRow(o)); });
+    dirty = true; $('saved').textContent = 'Unsaved changes &mdash; review, then Save changes.';
+  };
   $('save').onclick = function () {
     var btn = this; btn.disabled = true; $('saved').textContent = 'Saving…';
     fetch('/members/admin/api/content', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) })
@@ -150,7 +185,7 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.j.error || 'Could not save.');
         state.updated = res.j.updated; state.updatedBy = res.j.updatedBy;
-        state.announcements = res.j.announcements; state.links = res.j.links;
+        state.announcements = res.j.announcements; state.links = res.j.links; state.officers = res.j.officers;
         dirty = false; render(); savedNote();
       })
       .catch(function (err) { $('saved').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })
@@ -161,7 +196,7 @@
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
     .then(function (res) {
       if (!res.ok) throw new Error(res.j.error || 'Could not load.');
-      state = res.j; cats = res.j.categories; $('who').textContent = res.j.user;
+      state = res.j; cats = res.j.categories; groups = res.j.officerGroups; $('who').textContent = res.j.user;
       $('status').innerHTML = ''; $('editor').hidden = false; render(); savedNote();
     })
     .catch(function (err) { fail(err.message); });
