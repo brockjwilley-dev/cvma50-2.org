@@ -119,6 +119,11 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] Multi-file select added Dec 15: the file picker takes several photos at once (`multiple`); the tool steps through them one at a time ("Photo 2 of 13: IMG_1234.jpg"), each still gets its own blur review, "Use this photo" auto-advances to the next. "Skip this one" button to pass on a photo without uploading it (e.g. a pure license-plate close-up).
 - 13 of the ~69 Drive photos picked, uploaded and saved Dec 15 (6 Region 3 Rally, 7 DC Veterans Day Ride) — live on /gallery.html, 17 photos total now. The other ~56 Drive photos were skipped on purpose (near-duplicates, test shots, a plate close-up), not pending.
 
+## Admin page layout (Dec 15)
+- Added a quick-nav line under the page intro on /members/admin/ (Member Accounts &middot; Announcements &middot; Chapter Officers &middot; Gallery Photos &middot; Documents &amp; Links) linking to id'd `<h2>`s, instead of scrolling to find a section.
+- Restructured each section into its own tile: reused the site's existing `.card` class (white bg, red top border) rather than inventing new styling, added `.admin-tile` / `.admin-tile h2` for spacing only. style.css bumped to v=16 on every page.
+- Previewed via the private "CVMA Chapter 50-2 - Site Preview" artifact before the PR (per the preview-first rule) — had to fix two preview-tool quirks along the way: (1) the artifact only ever renders its root index.html, not a nested members/admin/index.html, so the preview copy has to be published at the artifact's root; (2) the real site uses root-absolute asset paths (`/assets/...`), which don't resolve inside the artifact's sandbox — the preview copy needs those rewritten to relative paths. Neither applies to the real site, just to previewing it here.
+
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
 - Area wording: "supporting veterans in Kent and Sussex County, Delaware" only. Maryland only on Resources under "Surrounding Areas: Maryland".
