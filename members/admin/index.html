@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/style.css?v=15">
+  <link rel="stylesheet" href="/assets/css/style.css?v=16">
 </head>
 <body>
 
@@ -44,25 +44,27 @@
 
 <section>
   <div class="wrap">
-    <h2 id="sec-accounts">Member Accounts</h2>
-    <p class="lead">Requests from <a href="/member-access.html">Member Access</a> show up here. Before approving, make sure the person really sent it (check the roster, or ask in GroupMe).</p>
-    <div id="acct-status"><p>Loading&hellip;</p></div>
-    <div id="acct" hidden>
-      <h3>Waiting for approval</h3>
-      <div id="acct-pending"></div>
-      <h3>Members</h3>
-      <div id="acct-active"></div>
-      <div id="acct-off-wrap" hidden><h3>Turned off</h3><div id="acct-off"></div></div>
-      <details class="editor-row" id="acct-add">
-        <summary><strong>Add a member yourself</strong> (gives them a temporary password)</summary>
-        <div class="row2">
-          <label>Name<input type="text" id="add-name" maxlength="80"></label>
-          <label>Road name<input type="text" id="add-road" maxlength="60"></label>
-          <label>Email<input type="email" id="add-email" maxlength="200"></label>
-        </div>
-        <p><button class="btn" type="button" id="add-go">Create account</button></p>
-      </details>
-      <div id="acct-temp"></div>
+    <div class="card admin-tile">
+      <h2 id="sec-accounts">Member Accounts</h2>
+      <p class="lead">Requests from <a href="/member-access.html">Member Access</a> show up here. Before approving, make sure the person really sent it (check the roster, or ask in GroupMe).</p>
+      <div id="acct-status"><p>Loading&hellip;</p></div>
+      <div id="acct" hidden>
+        <h3>Waiting for approval</h3>
+        <div id="acct-pending"></div>
+        <h3>Members</h3>
+        <div id="acct-active"></div>
+        <div id="acct-off-wrap" hidden><h3>Turned off</h3><div id="acct-off"></div></div>
+        <details class="editor-row" id="acct-add">
+          <summary><strong>Add a member yourself</strong> (gives them a temporary password)</summary>
+          <div class="row2">
+            <label>Name<input type="text" id="add-name" maxlength="80"></label>
+            <label>Road name<input type="text" id="add-road" maxlength="60"></label>
+            <label>Email<input type="email" id="add-email" maxlength="200"></label>
+          </div>
+          <p><button class="btn" type="button" id="add-go">Create account</button></p>
+        </details>
+        <div id="acct-temp"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -71,38 +73,46 @@
   <div class="wrap">
     <div id="status"><p>Loading&hellip;</p></div>
     <div id="editor" hidden>
-      <h2 id="sec-announcements">Announcements</h2>
-      <p class="lead">Newest first. Pinned posts stay on top. Leave "Hide after" blank to keep a post up until you delete it. Web addresses starting with https:// become links.</p>
-      <div id="ann"></div>
-      <p><button class="btn" type="button" id="add-ann">+ Add announcement</button></p>
+      <div class="card admin-tile">
+        <h2 id="sec-announcements">Announcements</h2>
+        <p class="lead">Newest first. Pinned posts stay on top. Leave "Hide after" blank to keep a post up until you delete it. Web addresses starting with https:// become links.</p>
+        <div id="ann"></div>
+        <p><button class="btn" type="button" id="add-ann">+ Add announcement</button></p>
+      </div>
 
-      <h2 id="sec-officers" style="margin-top:2em">Chapter Officers</h2>
-      <p class="lead">Shown on the public <a href="/about.html" target="_blank">About page</a>. "Group" controls which heading they appear under. Email is optional &mdash; leave it blank to show no email link.</p>
-      <div id="officers"></div>
-      <p><button class="btn" type="button" id="add-officer">+ Add officer</button> <button class="btn" type="button" id="import-officers">Load current About page roster</button></p>
+      <div class="card admin-tile">
+        <h2 id="sec-officers">Chapter Officers</h2>
+        <p class="lead">Shown on the public <a href="/about.html" target="_blank">About page</a>. "Group" controls which heading they appear under. Email is optional &mdash; leave it blank to show no email link.</p>
+        <div id="officers"></div>
+        <p><button class="btn" type="button" id="add-officer">+ Add officer</button> <button class="btn" type="button" id="import-officers">Load current About page roster</button></p>
+      </div>
 
-      <h2 id="sec-gallery" style="margin-top:2em">Gallery Photos</h2>
-      <p class="lead">Shown on the public <a href="/gallery.html" target="_blank">Gallery page</a>. The image file itself has to already be uploaded to <code>assets/img/photos/</code> in the site repo (ask Brock, or do it via PR) &mdash; this just controls which ones show, their order, and their captions. File names only (no folders or web addresses), e.g. <code>region3-rally-2026-1.jpg</code>.</p>
-      <div id="photos"></div>
-      <p><button class="btn" type="button" id="add-photo">+ Add photo</button> <button class="btn" type="button" id="import-photos">Load current Gallery page photos</button></p>
+      <div class="card admin-tile">
+        <h2 id="sec-gallery">Gallery Photos</h2>
+        <p class="lead">Shown on the public <a href="/gallery.html" target="_blank">Gallery page</a>. The image file itself has to already be uploaded to <code>assets/img/photos/</code> in the site repo (ask Brock, or do it via PR) &mdash; this just controls which ones show, their order, and their captions. File names only (no folders or web addresses), e.g. <code>region3-rally-2026-1.jpg</code>.</p>
+        <div id="photos"></div>
+        <p><button class="btn" type="button" id="add-photo">+ Add photo</button> <button class="btn" type="button" id="import-photos">Load current Gallery page photos</button></p>
 
-      <details class="editor-row" id="photo-upload-box">
-        <summary><strong>Upload a new photo</strong> (resizes it, strips location data, and lets you blur anything private before it's saved &mdash; no PR needed)</summary>
-        <p class="lead">JPEG, PNG or WEBP only. If your phone saved it as .HEIC, open it in Photos and export/share as JPEG first, or set iPhone Settings &rarr; Camera &rarr; Formats &rarr; "Most Compatible" so new photos save as JPEG automatically. You can pick several at once &mdash; they're reviewed one at a time below.</p>
-        <p><input type="file" accept="image/jpeg,image/png,image/webp" id="photo-file" multiple></p>
-        <div id="photo-editor" hidden>
-          <p class="lead" id="photo-queue-status"></p>
-          <p class="lead">Click <strong>Blur a spot</strong>, then drag a box over any license plate, house number or other private detail. Add as many boxes as you need, then use the photo.</p>
-          <p><button class="btn" type="button" id="photo-blur-mode">Blur a spot</button> <button class="btn" type="button" id="photo-undo">Undo last box</button> <button class="btn" type="button" id="photo-skip">Skip this one</button></p>
-          <p><canvas id="photo-canvas" style="max-width:100%;border:1px solid #ccc;cursor:crosshair"></canvas></p>
-          <p><button class="btn btn-red" type="button" id="photo-upload-go">Use this photo</button> <span id="photo-upload-status"></span></p>
-        </div>
-      </details>
+        <details class="editor-row" id="photo-upload-box">
+          <summary><strong>Upload a new photo</strong> (resizes it, strips location data, and lets you blur anything private before it's saved &mdash; no PR needed)</summary>
+          <p class="lead">JPEG, PNG or WEBP only. If your phone saved it as .HEIC, open it in Photos and export/share as JPEG first, or set iPhone Settings &rarr; Camera &rarr; Formats &rarr; "Most Compatible" so new photos save as JPEG automatically. You can pick several at once &mdash; they're reviewed one at a time below.</p>
+          <p><input type="file" accept="image/jpeg,image/png,image/webp" id="photo-file" multiple></p>
+          <div id="photo-editor" hidden>
+            <p class="lead" id="photo-queue-status"></p>
+            <p class="lead">Click <strong>Blur a spot</strong>, then drag a box over any license plate, house number or other private detail. Add as many boxes as you need, then use the photo.</p>
+            <p><button class="btn" type="button" id="photo-blur-mode">Blur a spot</button> <button class="btn" type="button" id="photo-undo">Undo last box</button> <button class="btn" type="button" id="photo-skip">Skip this one</button></p>
+            <p><canvas id="photo-canvas" style="max-width:100%;border:1px solid #ccc;cursor:crosshair"></canvas></p>
+            <p><button class="btn btn-red" type="button" id="photo-upload-go">Use this photo</button> <span id="photo-upload-status"></span></p>
+          </div>
+        </details>
+      </div>
 
-      <h2 id="sec-links" style="margin-top:2em">Documents &amp; Links</h2>
-      <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
-      <div id="links"></div>
-      <p><button class="btn" type="button" id="add-link">+ Add document or link</button></p>
+      <div class="card admin-tile">
+        <h2 id="sec-links">Documents &amp; Links</h2>
+        <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
+        <div id="links"></div>
+        <p><button class="btn" type="button" id="add-link">+ Add document or link</button></p>
+      </div>
 
       <div class="editor-bar">
         <button class="btn btn-red" type="button" id="save">Save changes</button>
