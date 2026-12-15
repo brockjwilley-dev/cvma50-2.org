@@ -90,25 +90,51 @@
 <section class="dark">
   <div class="wrap">
     <h2>Chapter Officers</h2>
-    <h3 class="officer-group">Command</h3>
-    <div class="grid grid-3">
-      <div class="card officer"><div class="role">Chapter Commander</div><div class="name">Nick "Gov" Acord</div><a class="officer-mail" href="mailto:gov@cvma50-2.org">gov@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Chapter Secretary</div><div class="name">Ed "Nano" Nanola</div><a class="officer-mail" href="mailto:nano@cvma50-2.org">nano@cvma50-2.org</a></div>
+    <div id="officers-root">
+      <h3 class="officer-group">Command</h3>
+      <div class="grid grid-3">
+        <div class="card officer"><div class="role">Chapter Commander</div><div class="name">Nick "Gov" Acord</div><a class="officer-mail" href="mailto:gov@cvma50-2.org">gov@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Chapter Secretary</div><div class="name">Ed "Nano" Nanola</div><a class="officer-mail" href="mailto:nano@cvma50-2.org">nano@cvma50-2.org</a></div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card officer"><div class="role">Executive Officer</div><div class="name">Derek "Catfish" Minisci</div><a class="officer-mail" href="mailto:catfish@cvma50-2.org">catfish@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Sergeant at Arms</div><div class="name">TJ Soriano</div><a class="officer-mail" href="mailto:tj@cvma50-2.org">tj@cvma50-2.org</a></div>
+      </div>
+      <!-- Treasurer: add after the December 2026 election. -->
+      <p class="officer-note">Treasurer will be posted after the December election.</p>
+      <h3 class="officer-group">Staff</h3>
+      <div class="grid grid-3">
+        <div class="card officer"><div class="role">Public Relations Officer</div><div class="name">Mark "Negotiator" Belfiore</div><a class="officer-mail" href="mailto:negotiator@cvma50-2.org">negotiator@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Chaplain</div><div class="name">Harry "Rawhide" Smith</div><a class="officer-mail" href="mailto:rawhide@cvma50-2.org">rawhide@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Quartermaster</div><div class="name">John "Papa Smurf" Mears</div><a class="officer-mail" href="mailto:papasmurf@cvma50-2.org">papasmurf@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Webmaster</div><div class="name">Brock "Kill Switch" Willey</div><a class="officer-mail" href="mailto:killswitch@cvma50-2.org">killswitch@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Auxiliary Liaison</div><div class="name">MJ "Moxie" Belfiore</div><a class="officer-mail" href="mailto:moxie@cvma50-2.org">moxie@cvma50-2.org</a></div>
+      </div>
     </div>
-    <div class="grid grid-3">
-      <div class="card officer"><div class="role">Executive Officer</div><div class="name">Derek "Catfish" Minisci</div><a class="officer-mail" href="mailto:catfish@cvma50-2.org">catfish@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Sergeant at Arms</div><div class="name">TJ Soriano</div><a class="officer-mail" href="mailto:tj@cvma50-2.org">tj@cvma50-2.org</a></div>
-    </div>
-    <!-- Treasurer: add after the December 2026 election. -->
-    <p class="officer-note">Treasurer will be posted after the December election.</p>
-    <h3 class="officer-group">Staff</h3>
-    <div class="grid grid-3">
-      <div class="card officer"><div class="role">Public Relations Officer</div><div class="name">Mark "Negotiator" Belfiore</div><a class="officer-mail" href="mailto:negotiator@cvma50-2.org">negotiator@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Chaplain</div><div class="name">Harry "Rawhide" Smith</div><a class="officer-mail" href="mailto:rawhide@cvma50-2.org">rawhide@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Quartermaster</div><div class="name">John "Papa Smurf" Mears</div><a class="officer-mail" href="mailto:papasmurf@cvma50-2.org">papasmurf@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Webmaster</div><div class="name">Brock "Kill Switch" Willey</div><a class="officer-mail" href="mailto:killswitch@cvma50-2.org">killswitch@cvma50-2.org</a></div>
-      <div class="card officer"><div class="role">Auxiliary Liaison</div><div class="name">MJ "Moxie" Belfiore</div><a class="officer-mail" href="mailto:moxie@cvma50-2.org">moxie@cvma50-2.org</a></div>
-    </div>
+    <!-- Treasurer note above stays manual; officer cards are replaced below if /api/officers returns data saved via /members/admin/. -->
+    <script>
+    (function () {
+      function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+      function card(o) {
+        return '<div class="card officer"><div class="role">' + esc(o.role) + '</div><div class="name">' + esc(o.name) + '</div>' +
+          (o.email ? '<a class="officer-mail" href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a>' : '') + '</div>';
+      }
+      fetch('/api/officers').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !Array.isArray(j.officers) || !j.officers.length) return; // keep the static roster above
+        var groups = [], byGroup = {};
+        j.officers.forEach(function (o) {
+          if (!byGroup[o.group]) { byGroup[o.group] = []; groups.push(o.group); }
+          byGroup[o.group].push(o);
+        });
+        var html = groups.map(function (g) {
+          var section = '<h3 class="officer-group">' + esc(g) + '</h3><div class="grid grid-3">' + byGroup[g].map(card).join('') + '</div>';
+          if (g === 'Command') section += '<p class="officer-note">Treasurer will be posted after the December election.</p>';
+          return section;
+        }).join('');
+        document.getElementById('officers-root').innerHTML = html;
+      }).catch(function () { /* keep the static roster above */ });
+    })();
+    </script>
   </div>
 </section>
 

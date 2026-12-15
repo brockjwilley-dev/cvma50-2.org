@@ -85,7 +85,17 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6). Facebook link PR #24.
 - [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Gov/Nano still need accounts + 2FA.
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
-- [x] 7. Officer update after the December election (XO + SAA, PR #TBD, Dec 14)
+- [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
+- [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
+
+## Editable officer roster (Phase 8, code Dec 15)
+- Extends the existing members-content KV record (used for announcements/links) with an `officers` array: { id, group ("Command"|"Staff"), role, name, email }. functions/_lib/content.js: `OFFICER_GROUPS`, clean()/load() updated.
+- Editors manage it at /members/admin/ under a new "Chapter Officers" section (same save button/flow as announcements). "Load current About page roster" button seeds the editor with the roster that's hardcoded in about.html today, for a one-time migration (no KV write access from here, so Brock/an editor has to click Save once to actually move it into KV).
+- New public read-only endpoint functions/api/officers.js (GET, no auth — same info already shown publicly on About) returns `{ officers: [...] }` from KV.
+- about.html: the officer cards are still hardcoded as a static fallback (`#officers-root`), but a small inline script fetches /api/officers on load and replaces that markup if KV has data. If the fetch fails or KV is empty, the static roster stays as-is — no broken page either way.
+- The "Treasurer will be posted after the election" note is NOT part of the officer data model; it's hardcoded in both the static fallback and the fetch-replace script, right after the Command group. If Treasurer gets filled in, that note needs removing in both places (static HTML and the about.html script) — not just the KV data.
+- Not done yet: Derek hasn't registered a site account (see Phase 7 item), and nobody has clicked "Load current About page roster" + Save yet, so the live About page is still rendering the static fallback.
+- Next: once editors start using this, consider the same KV-backed pattern for Events and Sponsors (flagged by Brock as the next candidates); Gallery photos and FAQ are lower priority. Compliance-sensitive wording (area wording, no-counts rule, trademark footer legend) and anything security-related stays code-only on purpose.
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).

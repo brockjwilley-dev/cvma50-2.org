@@ -1,18 +1,27 @@
-// Member announcements and links, stored as one JSON record in the KV namespace bound as MEMBERS_KV.
+// Member announcements/links, and the public officer roster, stored as one JSON record
+// in the KV namespace bound as MEMBERS_KV.
 
 export const KEY = "members-content";
 export const CATEGORIES = ["Minutes", "Bylaws & SOPs", "Forms", "Links"];
-const MAX_ANN = 50, MAX_LINKS = 100;
+export const OFFICER_GROUPS = ["Command", "Staff"];
+const MAX_ANN = 50, MAX_LINKS = 100, MAX_OFFICERS = 30;
 
 export async function load(env) {
   const raw = await env.MEMBERS_KV.get(KEY);
   const data = raw ? JSON.parse(raw) : {};
-  return { announcements: data.announcements || [], links: data.links || [], updated: data.updated || null, updatedBy: data.updatedBy || null };
+  return {
+    announcements: data.announcements || [],
+    links: data.links || [],
+    officers: data.officers || [],
+    updated: data.updated || null,
+    updatedBy: data.updatedBy || null
+  };
 }
 
 const str = (v, max) => String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim().slice(0, max);
 const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
 const id = (v) => (/^[a-z0-9]{6,20}$/.test(v || "") ? v : Math.random().toString(36).slice(2, 12));
+const emailOk = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 // Cleans an editor's submission. Throws an Error with a readable message if something is wrong.
 export function clean(input) {
@@ -30,7 +39,20 @@ export function clean(input) {
     if (u.protocol !== "https:") throw new Error("Link \"" + out.title + "\" must start with https://");
     return out;
   });
-  return { announcements: ann, links };
+  const officers = (Array.isArray(input.officers) ? input.officers : []).slice(0, MAX_OFFICERS).map((o, i) => {
+    const out = {
+      id: id(o.id),
+      group: OFFICER_GROUPS.includes(o.group) ? o.group : "Staff",
+      role: str(o.role, 80),
+      name: str(o.name, 100),
+      email: str(o.email, 200).toLowerCase()
+    };
+    if (!out.role) throw new Error("Officer " + (i + 1) + " needs a role/title.");
+    if (!out.name) throw new Error("Officer " + (i + 1) + " needs a name.");
+    if (!emailOk(out.email)) throw new Error("Officer \"" + out.name + "\" has an invalid email address.");
+    return out;
+  });
+  return { announcements: ann, links, officers };
 }
 
 // Today in Eastern time as YYYY-MM-DD, for hiding expired announcements.
