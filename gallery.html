@@ -66,9 +66,10 @@
 <script>
 (function () {
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
+  function src(p) { return p.file.charAt(0) === '/' ? p.file : 'assets/img/photos/' + p.file; }
   function card(p) {
     var alt = esc(p.title) + (p.caption ? ': ' + esc(p.caption) : '');
-    return '<figure class="photo"><img src="assets/img/photos/' + esc(p.file) + '" alt="' + alt + '" loading="lazy">' +
+    return '<figure class="photo"><img src="' + esc(src(p)) + '" alt="' + alt + '" loading="lazy">' +
       '<figcaption><strong>' + esc(p.title) + '</strong>' + (p.caption ? '<span>' + esc(p.caption) + '</span>' : '') + '</figcaption></figure>';
   }
   fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

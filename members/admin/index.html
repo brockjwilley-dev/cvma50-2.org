@@ -85,6 +85,18 @@
       <div id="photos"></div>
       <p><button class="btn" type="button" id="add-photo">+ Add photo</button> <button class="btn" type="button" id="import-photos">Load current Gallery page photos</button></p>
 
+      <details class="editor-row" id="photo-upload-box">
+        <summary><strong>Upload a new photo</strong> (resizes it, strips location data, and lets you blur anything private before it's saved &mdash; no PR needed)</summary>
+        <p class="lead">JPEG, PNG or WEBP only. If your phone saved it as .HEIC, open it in Photos and export/share as JPEG first, or set iPhone Settings &rarr; Camera &rarr; Formats &rarr; "Most Compatible" so new photos save as JPEG automatically.</p>
+        <p><input type="file" accept="image/jpeg,image/png,image/webp" id="photo-file"></p>
+        <div id="photo-editor" hidden>
+          <p class="lead">Click <strong>Blur a spot</strong>, then drag a box over any license plate, house number or other private detail. Add as many boxes as you need, then use the photo.</p>
+          <p><button class="btn" type="button" id="photo-blur-mode">Blur a spot</button> <button class="btn" type="button" id="photo-undo">Undo last box</button></p>
+          <p><canvas id="photo-canvas" style="max-width:100%;border:1px solid #ccc;cursor:crosshair"></canvas></p>
+          <p><button class="btn btn-red" type="button" id="photo-upload-go">Use this photo</button> <span id="photo-upload-status"></span></p>
+        </div>
+      </details>
+
       <h2 style="margin-top:2em">Documents &amp; Links</h2>
       <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
       <div id="links"></div>
@@ -219,6 +231,95 @@
       .catch(function (err) { $('saved').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })
       .then(function () { btn.disabled = false; });
   };
+
+  // Photo upload: resize to <=1600px and let the editor blur (pixelate) private details
+  // client-side before the file ever leaves their browser. Shares $/esc/dirty/photoRow above.
+  (function () {
+    var fileInput = $('photo-file'), editorBox = $('photo-editor'), canvas = $('photo-canvas');
+    if (!fileInput) return;
+    var ctx = canvas.getContext('2d');
+    var MAX_DIM = 1600, boxes = [], blurMode = false, dragStart = null, baseImg = null;
+
+    fileInput.onchange = function () {
+      var f = fileInput.files[0];
+      $('photo-upload-status').textContent = '';
+      if (!f) return;
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, MAX_DIM / Math.max(w, h));
+        canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        baseImg = img; boxes = []; editorBox.hidden = false;
+      };
+      img.onerror = function () {
+        $('photo-upload-status').innerHTML = '<strong style="color:var(--red)">Couldn\'t open that file. Use JPEG, PNG or WEBP (convert HEIC first).</strong>';
+        editorBox.hidden = true;
+      };
+      img.src = URL.createObjectURL(f);
+    };
+
+    function redraw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+      boxes.forEach(pixelate);
+    }
+    function pixelate(b) {
+      var cell = Math.max(6, Math.round(Math.min(b.w, b.h) / 10));
+      var sw = Math.max(1, Math.round(b.w / cell)), sh = Math.max(1, Math.round(b.h / cell));
+      var tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
+      var tctx = tmp.getContext('2d');
+      tctx.drawImage(canvas, b.x, b.y, b.w, b.h, 0, 0, sw, sh);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tmp, 0, 0, sw, sh, b.x, b.y, b.w, b.h);
+      ctx.imageSmoothingEnabled = true;
+    }
+    function pos(e) {
+      var r = canvas.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      return { x: cx * (canvas.width / r.width), y: cy * (canvas.height / r.height) };
+    }
+    $('photo-blur-mode').onclick = function () { blurMode = true; $('photo-upload-status').textContent = 'Drag a box over the area to blur.'; };
+    $('photo-undo').onclick = function () { boxes.pop(); redraw(); };
+    canvas.addEventListener('mousedown', function (e) { if (blurMode) dragStart = pos(e); });
+    canvas.addEventListener('mousemove', function (e) {
+      if (!blurMode || !dragStart) return;
+      var p = pos(e);
+      redraw();
+      ctx.save(); ctx.strokeStyle = 'red'; ctx.lineWidth = 2;
+      ctx.strokeRect(dragStart.x, dragStart.y, p.x - dragStart.x, p.y - dragStart.y);
+      ctx.restore();
+    });
+    canvas.addEventListener('mouseup', function (e) {
+      if (!blurMode || !dragStart) return;
+      var p = pos(e);
+      var b = { x: Math.min(dragStart.x, p.x), y: Math.min(dragStart.y, p.y), w: Math.abs(p.x - dragStart.x), h: Math.abs(p.y - dragStart.y) };
+      dragStart = null; blurMode = false;
+      if (b.w > 4 && b.h > 4) boxes.push(b);
+      redraw();
+      $('photo-upload-status').textContent = '';
+    });
+
+    $('photo-upload-go').onclick = function () {
+      var btn = this; btn.disabled = true; $('photo-upload-status').textContent = 'Uploading…';
+      canvas.toBlob(function (blob) {
+        var fd = new FormData(); fd.append('photo', blob, 'photo.jpg');
+        fetch('/members/admin/api/photo-upload', { method: 'POST', credentials: 'same-origin', body: fd })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.j.error || 'Upload failed.');
+            $('photos').insertAdjacentHTML('beforeend', photoRow({ id: '', file: res.j.file, title: '', caption: '' }));
+            $('photos').lastElementChild.querySelector('input[name=title]').focus();
+            dirty = true; $('saved').textContent = 'Unsaved changes — add a title, then Save changes.';
+            $('photo-upload-status').textContent = 'Uploaded. Add a title above, then Save changes.';
+            fileInput.value = ''; editorBox.hidden = true; boxes = [];
+          })
+          .catch(function (err) { $('photo-upload-status').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })
+          .then(function () { btn.disabled = false; });
+      }, 'image/jpeg', 0.85);
+    };
+  })();
 
   fetch('/members/admin/api/content', { credentials: 'same-origin' })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
