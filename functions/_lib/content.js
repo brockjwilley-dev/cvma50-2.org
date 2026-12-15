@@ -4,7 +4,7 @@
 export const KEY = "members-content";
 export const CATEGORIES = ["Minutes", "Bylaws & SOPs", "Forms", "Links"];
 export const OFFICER_GROUPS = ["Command", "Staff"];
-const MAX_ANN = 50, MAX_LINKS = 100, MAX_OFFICERS = 30;
+const MAX_ANN = 50, MAX_LINKS = 100, MAX_OFFICERS = 30, MAX_PHOTOS = 60;
 
 export async function load(env) {
   const raw = await env.MEMBERS_KV.get(KEY);
@@ -13,6 +13,7 @@ export async function load(env) {
     announcements: data.announcements || [],
     links: data.links || [],
     officers: data.officers || [],
+    photos: data.photos || [],
     updated: data.updated || null,
     updatedBy: data.updatedBy || null
   };
@@ -22,6 +23,8 @@ const str = (v, max) => String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim(
 const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
 const id = (v) => (/^[a-z0-9]{6,20}$/.test(v || "") ? v : Math.random().toString(36).slice(2, 12));
 const emailOk = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// Filename only (no path), under assets/img/photos/ in the repo. Blocks path traversal.
+const fileOk = (v) => /^[a-z0-9][a-z0-9._-]{1,118}\.(jpg|jpeg|png|webp)$/i.test(v || "");
 
 // Cleans an editor's submission. Throws an Error with a readable message if something is wrong.
 export function clean(input) {
@@ -52,7 +55,14 @@ export function clean(input) {
     if (!emailOk(out.email)) throw new Error("Officer \"" + out.name + "\" has an invalid email address.");
     return out;
   });
-  return { announcements: ann, links, officers };
+  const photos = (Array.isArray(input.photos) ? input.photos : []).slice(0, MAX_PHOTOS).map((p, i) => {
+    const out = { id: id(p.id), file: str(p.file, 120), title: str(p.title, 120), caption: str(p.caption, 300), date: day(p.date) };
+    if (!out.file) throw new Error("Photo " + (i + 1) + " needs a file name.");
+    if (!fileOk(out.file)) throw new Error("Photo \"" + out.file + "\" must be a plain file name (jpg/png/webp) already uploaded to assets/img/photos/ — no folders or web addresses.");
+    if (!out.title) throw new Error("Photo \"" + out.file + "\" needs a title.");
+    return out;
+  });
+  return { announcements: ann, links, officers, photos };
 }
 
 // Today in Eastern time as YYYY-MM-DD, for hiding expired announcements.
