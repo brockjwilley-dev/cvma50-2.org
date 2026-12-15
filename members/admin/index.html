@@ -87,11 +87,12 @@
 
       <details class="editor-row" id="photo-upload-box">
         <summary><strong>Upload a new photo</strong> (resizes it, strips location data, and lets you blur anything private before it's saved &mdash; no PR needed)</summary>
-        <p class="lead">JPEG, PNG or WEBP only. If your phone saved it as .HEIC, open it in Photos and export/share as JPEG first, or set iPhone Settings &rarr; Camera &rarr; Formats &rarr; "Most Compatible" so new photos save as JPEG automatically.</p>
-        <p><input type="file" accept="image/jpeg,image/png,image/webp" id="photo-file"></p>
+        <p class="lead">JPEG, PNG or WEBP only. If your phone saved it as .HEIC, open it in Photos and export/share as JPEG first, or set iPhone Settings &rarr; Camera &rarr; Formats &rarr; "Most Compatible" so new photos save as JPEG automatically. You can pick several at once &mdash; they're reviewed one at a time below.</p>
+        <p><input type="file" accept="image/jpeg,image/png,image/webp" id="photo-file" multiple></p>
         <div id="photo-editor" hidden>
+          <p class="lead" id="photo-queue-status"></p>
           <p class="lead">Click <strong>Blur a spot</strong>, then drag a box over any license plate, house number or other private detail. Add as many boxes as you need, then use the photo.</p>
-          <p><button class="btn" type="button" id="photo-blur-mode">Blur a spot</button> <button class="btn" type="button" id="photo-undo">Undo last box</button></p>
+          <p><button class="btn" type="button" id="photo-blur-mode">Blur a spot</button> <button class="btn" type="button" id="photo-undo">Undo last box</button> <button class="btn" type="button" id="photo-skip">Skip this one</button></p>
           <p><canvas id="photo-canvas" style="max-width:100%;border:1px solid #ccc;cursor:crosshair"></canvas></p>
           <p><button class="btn btn-red" type="button" id="photo-upload-go">Use this photo</button> <span id="photo-upload-status"></span></p>
         </div>
@@ -239,25 +240,39 @@
     if (!fileInput) return;
     var ctx = canvas.getContext('2d');
     var MAX_DIM = 1600, boxes = [], blurMode = false, dragStart = null, baseImg = null;
+    var queue = [], qi = 0;
 
-    fileInput.onchange = function () {
-      var f = fileInput.files[0];
+    function queueStatus() {
+      $('photo-queue-status').textContent = queue.length > 1 ? ('Photo ' + (qi + 1) + ' of ' + queue.length + ': ' + queue[qi].name) : '';
+    }
+    function loadCurrent() {
+      if (qi >= queue.length) {
+        editorBox.hidden = true; queue = []; qi = 0; fileInput.value = '';
+        $('photo-upload-status').textContent = 'All done.';
+        return;
+      }
+      var f = queue[qi];
       $('photo-upload-status').textContent = '';
-      if (!f) return;
       var img = new Image();
       img.onload = function () {
         var w = img.naturalWidth, h = img.naturalHeight;
         var scale = Math.min(1, MAX_DIM / Math.max(w, h));
         canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        baseImg = img; boxes = []; editorBox.hidden = false;
+        baseImg = img; boxes = []; editorBox.hidden = false; queueStatus();
       };
       img.onerror = function () {
-        $('photo-upload-status').innerHTML = '<strong style="color:var(--red)">Couldn\'t open that file. Use JPEG, PNG or WEBP (convert HEIC first).</strong>';
-        editorBox.hidden = true;
+        $('photo-upload-status').innerHTML = '<strong style="color:var(--red)">Couldn\'t open "' + esc(f.name) + '". Use JPEG, PNG or WEBP (convert HEIC first). Skipping it.</strong>';
+        qi++; loadCurrent();
       };
       img.src = URL.createObjectURL(f);
+    }
+    fileInput.onchange = function () {
+      if (!fileInput.files.length) return;
+      queue = Array.prototype.slice.call(fileInput.files); qi = 0;
+      loadCurrent();
     };
+    $('photo-skip').onclick = function () { qi++; loadCurrent(); };
 
     function redraw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -310,10 +325,8 @@
           .then(function (res) {
             if (!res.ok) throw new Error(res.j.error || 'Upload failed.');
             $('photos').insertAdjacentHTML('beforeend', photoRow({ id: '', file: res.j.file, title: '', caption: '' }));
-            $('photos').lastElementChild.querySelector('input[name=title]').focus();
-            dirty = true; $('saved').textContent = 'Unsaved changes — add a title, then Save changes.';
-            $('photo-upload-status').textContent = 'Uploaded. Add a title above, then Save changes.';
-            fileInput.value = ''; editorBox.hidden = true; boxes = [];
+            dirty = true; $('saved').textContent = 'Unsaved changes — add titles, then Save changes.';
+            qi++; loadCurrent();
           })
           .catch(function (err) { $('photo-upload-status').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })
           .then(function () { btn.disabled = false; });
