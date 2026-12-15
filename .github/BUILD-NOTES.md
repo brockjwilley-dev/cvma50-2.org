@@ -94,7 +94,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - New public read-only endpoint functions/api/officers.js (GET, no auth — same info already shown publicly on About) returns `{ officers: [...] }` from KV.
 - about.html: the officer cards are still hardcoded as a static fallback (`#officers-root`), but a small inline script fetches /api/officers on load and replaces that markup if KV has data. If the fetch fails or KV is empty, the static roster stays as-is — no broken page either way.
 - The "Treasurer will be posted after the election" note is NOT part of the officer data model; it's hardcoded in both the static fallback and the fetch-replace script, right after the Command group. If Treasurer gets filled in, that note needs removing in both places (static HTML and the about.html script) — not just the KV data.
-- Not done yet: Derek hasn't registered a site account (see Phase 7 item), and nobody has clicked "Load current About page roster" + Save yet, so the live About page is still rendering the static fallback.
+- [x] Migration done Dec 15: roster loaded + saved via /members/admin/, confirmed working — About page now serves officers from KV. Derek still hasn't registered a site account (see Phase 7 item).
 - Next: once editors start using this, consider the same KV-backed pattern for Events and Sponsors (flagged by Brock as the next candidates); Gallery photos and FAQ are lower priority. Compliance-sensitive wording (area wording, no-counts rule, trademark footer legend) and anything security-related stays code-only on purpose.
 
 ## Content decisions (keep these)
