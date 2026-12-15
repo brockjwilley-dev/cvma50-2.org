@@ -88,7 +88,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
 - [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
 - [x] 9. Editable gallery photo list (Phase 9, Dec 15)
-- [ ] 10. Direct photo upload to R2 + in-browser blur tool (Phase 10, code Dec 15) — needs Brock to add the R2 bucket/binding in Cloudflare (see below) before it works live
+- [x] 10. Direct photo upload to R2 + in-browser blur tool (Phase 10, code + cutover Dec 15)
 
 ## Editable officer roster (Phase 8, code Dec 15)
 - Extends the existing members-content KV record (used for announcements/links) with an `officers` array: { id, group ("Command"|"Staff"), role, name, email }. functions/_lib/content.js: `OFFICER_GROUPS`, clean()/load() updated.
@@ -117,7 +117,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - **HEIC is not supported directly** — browsers can't reliably decode it without a large extra library, so the tool only takes JPEG/PNG/WEBP. iPhone photos need converting first (export as JPEG from Photos, or switch Settings &rarr; Camera &rarr; Formats to "Most Compatible" so new photos save as JPEG). This still leaves manually converting the ~69 Region 3 Rally / DC Veterans Day Ride HEIC photos as a separate step before they can go through this tool.
 - R2 bucket created + PHOTOS_R2 bound Dec 15 (binding name had to exactly match `PHOTOS_R2` — Cloudflare doesn't allow renaming an existing binding, only delete + re-add). Confirmed working live Dec 15 (test upload succeeded).
 - [x] Multi-file select added Dec 15: the file picker takes several photos at once (`multiple`); the tool steps through them one at a time ("Photo 2 of 13: IMG_1234.jpg"), each still gets its own blur review, "Use this photo" auto-advances to the next. "Skip this one" button to pass on a photo without uploading it (e.g. a pure license-plate close-up).
-- 13 of the ~69 Drive photos picked and queued for Brock to upload (6 Region 3 Rally, 7 DC Veterans Day Ride) — titles/captions worked out, one (bikes-in-parking-lot shot) flagged to double-check for a readable plate before saving. The other ~56 photos were skipped (near-duplicates, test shots, a plate close-up) rather than added.
+- 13 of the ~69 Drive photos picked, uploaded and saved Dec 15 (6 Region 3 Rally, 7 DC Veterans Day Ride) — live on /gallery.html, 17 photos total now. The other ~56 Drive photos were skipped on purpose (near-duplicates, test shots, a plate close-up), not pending.
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
