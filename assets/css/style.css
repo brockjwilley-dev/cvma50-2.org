@@ -407,6 +407,8 @@ a.card:hover, .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px 
 .editor-row .row2 { display:grid; gap:10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items:end; }
 .editor-row .remove { justify-self:start; background:none; border:0; color:var(--red); cursor:pointer; padding:0; font:inherit; text-decoration:underline; }
 .editor-bar { position:sticky; bottom:0; background:var(--paper); border-top:1px solid #ddd; padding:12px 0; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.admin-tile { margin:0 0 28px; }
+.admin-tile h2 { margin-top:0; }
 
 /* ---------- Member sign-in and accounts ---------- */
 .auth-box { max-width: 440px; }
