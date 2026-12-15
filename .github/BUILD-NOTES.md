@@ -83,7 +83,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 5. Collaboration behind the login (PR #19, Cloudflare setup done Dec 6)
 - [x] 5b. Site-run member passwords (PR #21, cutover Dec 6; no migration needed, members request access)
 - [x] 5c. Calendar subscribe + home-screen app (PR #23, tested OK on Brock's phone Dec 6). Facebook link PR #24.
-- [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Gov/Nano still need accounts + 2FA.
+- [x] 5d. Editor 2FA in place of Access on /members/admin (PR #25, cutover Dec 6; editor-only notice PR #26). Nano has 2FA set up (Dec 15). Gov still needs an account + 2FA.
 - [ ] 6. Google Workspace cost cut (CEB decision): CEB doc final, waiting on CEB vote
 - [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
 - [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
@@ -133,10 +133,10 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 ## Open items
 - [x] `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables checked Dec 7 — not present, nothing to delete.
 - [x] Typo .com account Brock used once — removed/turned off in Member Accounts.
-- Gov: request site access with the exact email on EDITOR_EMAILS, Brock approves, Gov sets up 2FA on first visit to /members/admin/ and saves the backup codes. Plan: Brock will handle Gov's and Nano's access/2FA and walk them through /members/admin/ in person at the Saturday meeting, unless it's done sooner.
-- Show Gov and Nano how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer).
+- Gov and Derek (Catfish): request site access with the exact email on EDITOR_EMAILS, Brock approves, each sets up 2FA on first visit to /members/admin/ and saves the backup codes. Plan: Brock will handle both in person at the staff meeting, unless it's done sooner.
+- Show Gov and Derek how to use /members/admin/ (Drive links: share "Anyone with the link", Viewer). Nano already knows (2FA done Dec 15).
 - Member accounts: only Brock and Nano had ever signed in, so there is no migration. Everyone else requests access at https://www.cvma50-2.org/member-access.html (not "Add a member"); officers approve on /members/admin/. Moxie should use a personal email, not moxie@.
-- Show Gov and Nano the Member Accounts section on /members/admin/ (approve, reset password).
+- Show Gov and Derek the Member Accounts section on /members/admin/ (approve, reset password).
 - [x] Zeffy: no unlisted/no-index setting exists for a campaign (Zeffy's own policy — campaigns are always public/indexable, no password or hidden-link option). Unpublished the org's Landing Page (Campaigns > Landing page) to stop the public profile from listing it alongside other campaigns. The LRRP page's own direct URL stays indexable regardless — that's architectural, not a setting. If it still needs to come down from search, the options are: unpublish/draft the campaign when not actively running, or stop linking it from the chapter site and share the link directly.
 - Waiting on Nano: photos, chapter history, calendar editors.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
@@ -144,7 +144,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Next step
 - Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
-- [x] EDITOR_EMAILS updated (Dec 14): catfish@cvma50-2.org added alongside killswitch@/gov@/nano@. Derek hasn't registered a site account yet — Brock to reach out so he requests access at /member-access.html, then Brock approves and Derek sets up 2FA at /members/admin/. TJ (SAA) was not asked for admin access.
+- [x] EDITOR_EMAILS updated (Dec 14): catfish@cvma50-2.org added alongside killswitch@/gov@/nano@. Derek hasn't registered a site account yet; Brock plans to handle Derek's and Gov's access/2FA in person at the staff meeting. TJ (SAA) was not asked for admin access.
 - TJ (tj@cvma50-2.org) is being set up in Workspace; no site/admin account needed unless asked.
 - Phase 6: CEB proposal sent via GroupMe, waiting on the CEB to act on it. Once approved, set a reminder to change renewal settings before Oct 26, 2027.
 - Next: Phase 6, Google Workspace cost cut for the CEB. Also review DMARC reports late Dec / early Jan and move to p=quarantine.
