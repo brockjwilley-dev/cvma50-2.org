@@ -115,7 +115,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - functions/photos/[file].js: new public GET route that streams the image back out of R2 (long-lived Cache-Control, since keys are random/immutable).
 - functions/_lib/content.js: `photos[].file` now accepts either the old convention (bare filename under assets/img/photos/) or `/photos/<file>` (R2-hosted) — both still blocked from path traversal/arbitrary URLs by regex.
 - **HEIC is not supported directly** — browsers can't reliably decode it without a large extra library, so the tool only takes JPEG/PNG/WEBP. iPhone photos need converting first (export as JPEG from Photos, or switch Settings &rarr; Camera &rarr; Formats to "Most Compatible" so new photos save as JPEG). This still leaves manually converting the ~69 Region 3 Rally / DC Veterans Day Ride HEIC photos as a separate step before they can go through this tool.
-- Not yet tested live (blocked on the R2 binding). Next: once Brock adds the binding, test an upload end-to-end, then revisit the ~69 pending photos.
+- R2 bucket created + PHOTOS_R2 bound Dec 15; this commit exists just to trigger a fresh Pages deployment so the binding takes effect (Cloudflare only applies binding changes on the next deploy). Next: retest the upload after this deploys, then revisit the ~69 pending photos.
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
