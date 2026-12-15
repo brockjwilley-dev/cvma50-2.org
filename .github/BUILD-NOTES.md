@@ -88,6 +88,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
 - [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
 - [x] 9. Editable gallery photo list (Phase 9, Dec 15)
+- [ ] 10. Direct photo upload to R2 + in-browser blur tool (Phase 10, code Dec 15) — needs Brock to add the R2 bucket/binding in Cloudflare (see below) before it works live
 
 ## Editable officer roster (Phase 8, code Dec 15)
 - Extends the existing members-content KV record (used for announcements/links) with an `officers` array: { id, group ("Command"|"Staff"), role, name, email }. functions/_lib/content.js: `OFFICER_GROUPS`, clean()/load() updated.
@@ -105,6 +106,16 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - gallery.html: the 4 existing photo `<figure>` blocks are kept as a static fallback (`#gallery-root`); an inline script fetches /api/gallery and replaces that markup if KV has data, same fail-safe pattern as about.html/officers.
 - "Load current Gallery page photos" button in the admin UI seeds the editor with today's 4 static photos for migration (same one-time-click pattern as officers).
 - Prompted by: Brock found ~69 unprocessed event photos (Region 3 Rally, DC Veterans Day Ride) in the chapter Google Drive "Photo Dumps" folder, uploaded by the Treasurer Dec 8 — this is still pending: photos need picking/converting/blurring before they can be added as entries.
+
+## Direct photo upload to R2 + blur tool (Phase 10, code Dec 15)
+- Removes the last PR-only step: editors can now upload a photo straight from /members/admin/ and it goes live without any PR, same as captions/order already did in Phase 9.
+- **Needs a one-time Cloudflare setup Brock has to do** (not possible from here): create an R2 bucket named `cvma-photos`, then bind it to the Pages project as `PHOTOS_R2` (Pages project → Settings → Bindings → Add → R2 bucket → variable name `PHOTOS_R2`). R2 is effectively free at this scale (10GB/1M ops free tier, no egress fee). Until that binding exists, the upload button returns a clear "storage isn't connected yet" error — nothing breaks.
+- Upload flow (functions/members/admin/index.html, new "Upload a new photo" section): pick a JPEG/PNG/WEBP file &rarr; canvas auto-resizes to max 1600px (also strips EXIF/GPS, since canvas re-encoding never carries metadata) &rarr; editor clicks "Blur a spot" and drags boxes over plates/house numbers/etc. (pixelated, not reversible) &rarr; "Use this photo" uploads the processed JPEG.
+- functions/members/admin/api/photo-upload.js: editor-only (same 2FA-gated middleware as the rest of /members/admin/), validates type/size, stores to R2 with a random flat key, returns `{file: "/photos/<key>"}` which auto-fills a new row in the Gallery Photos editor (title/caption still typed in by hand).
+- functions/photos/[file].js: new public GET route that streams the image back out of R2 (long-lived Cache-Control, since keys are random/immutable).
+- functions/_lib/content.js: `photos[].file` now accepts either the old convention (bare filename under assets/img/photos/) or `/photos/<file>` (R2-hosted) — both still blocked from path traversal/arbitrary URLs by regex.
+- **HEIC is not supported directly** — browsers can't reliably decode it without a large extra library, so the tool only takes JPEG/PNG/WEBP. iPhone photos need converting first (export as JPEG from Photos, or switch Settings &rarr; Camera &rarr; Formats to "Most Compatible" so new photos save as JPEG). This still leaves manually converting the ~69 Region 3 Rally / DC Veterans Day Ride HEIC photos as a separate step before they can go through this tool.
+- Not yet tested live (blocked on the R2 binding). Next: once Brock adds the binding, test an upload end-to-end, then revisit the ~69 pending photos.
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).

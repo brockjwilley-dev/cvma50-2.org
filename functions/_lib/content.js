@@ -23,8 +23,9 @@ const str = (v, max) => String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim(
 const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "");
 const id = (v) => (/^[a-z0-9]{6,20}$/.test(v || "") ? v : Math.random().toString(36).slice(2, 12));
 const emailOk = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-// Filename only (no path), under assets/img/photos/ in the repo. Blocks path traversal.
-const fileOk = (v) => /^[a-z0-9][a-z0-9._-]{1,118}\.(jpg|jpeg|png|webp)$/i.test(v || "");
+// Either a plain file name (served from assets/img/photos/ in the repo, the old way), or
+// "/photos/<file>" (served from R2 via the admin upload tool). Blocks path traversal either way.
+const fileOk = (v) => /^(\/photos\/)?[a-z0-9][a-z0-9._-]{1,118}\.(jpg|jpeg|png|webp)$/i.test(v || "");
 
 // Cleans an editor's submission. Throws an Error with a readable message if something is wrong.
 export function clean(input) {
@@ -58,7 +59,7 @@ export function clean(input) {
   const photos = (Array.isArray(input.photos) ? input.photos : []).slice(0, MAX_PHOTOS).map((p, i) => {
     const out = { id: id(p.id), file: str(p.file, 120), title: str(p.title, 120), caption: str(p.caption, 300), date: day(p.date) };
     if (!out.file) throw new Error("Photo " + (i + 1) + " needs a file name.");
-    if (!fileOk(out.file)) throw new Error("Photo \"" + out.file + "\" must be a plain file name (jpg/png/webp) already uploaded to assets/img/photos/ — no folders or web addresses.");
+    if (!fileOk(out.file)) throw new Error("Photo \"" + out.file + "\" must be an uploaded photo (use the upload tool above) or a plain jpg/png/webp file name already in assets/img/photos/ — no folders or web addresses.");
     if (!out.title) throw new Error("Photo \"" + out.file + "\" needs a title.");
     return out;
   });
