@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-17 4:45 PM ET
+Updated: 2026-12-17 4:52 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -159,6 +159,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 
 ## Veteran Resources expansion (Dec 17)
 - [x] Merged Nano's "Veteran Resources.xlsx" (emailed Dec 15) into resources.html: 6 new sections (VA Claims & Benefits, Health & Wellness, Jobs & Transition, Housing/Financial & Legal, Survivors & Burial, Recreation & Discounts), 5 more Delaware programs, and a "Jump to" row. 79 cards total. Duplicates skipped, ad-tracking codes stripped, old 800-273-8255 crisis number not used (988 only). Links not checked by Claude; Reddit card labeled "Not official advice"; Hero Program noted as Louisiana-based.
+- [x] Life Membership Zeffy campaign (https://www.zeffy.com/en-US/ticketing/combat-veterans-motorcycle-association-life-membership) added as a card in the members-only Member Store (members/index.html). Member-only, never on public pages. Public Chapter Shop link on support.html confirmed correct.
 - Site Preview artifact: index.html had been overwritten by the admin-page mock; restored to the public home page Dec 17. Keep the preview's index.html = public home page.
 
 ## Open items
