@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-07 9:40 PM ET
+Updated: 2026-12-17 4:45 PM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -157,6 +157,10 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
   - Gallery is hand-edited HTML (copy a `<figure>` block per photo) — fine now, but once Nano's photos land in bulk this gets tedious/error-prone for a non-technical editor. Consider a small JSON/JS-driven gallery so adding a photo is drop-file + one line.
   - Homepage "2027 Poker Run" callout: actual date/venue (Apr 24, 2027, Revelation Brewery) are already correct; only the flyer/registration details are pending, so this is accurate as-is, not stale. No action unless Brock wants it rephrased.
 
+## Veteran Resources expansion (Dec 17)
+- [x] Merged Nano's "Veteran Resources.xlsx" (emailed Dec 15) into resources.html: 6 new sections (VA Claims & Benefits, Health & Wellness, Jobs & Transition, Housing/Financial & Legal, Survivors & Burial, Recreation & Discounts), 5 more Delaware programs, and a "Jump to" row. 79 cards total. Duplicates skipped, ad-tracking codes stripped, old 800-273-8255 crisis number not used (988 only). Links not checked by Claude; Reddit card labeled "Not official advice"; Hero Program noted as Louisiana-based.
+- Site Preview artifact: index.html had been overwritten by the admin-page mock; restored to the public home page Dec 17. Keep the preview's index.html = public home page.
+
 ## Open items
 - [x] `ACCESS_AUD_ADMIN` / `ACCESS_AUD` Pages variables checked Dec 7 — not present, nothing to delete.
 - [x] Typo .com account Brock used once — removed/turned off in Member Accounts.
@@ -165,7 +169,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Member accounts: only Brock and Nano had ever signed in, so there is no migration. Everyone else requests access at https://www.cvma50-2.org/member-access.html (not "Add a member"); officers approve on /members/admin/. Moxie should use a personal email, not moxie@.
 - Show Gov and Derek the Member Accounts section on /members/admin/ (approve, reset password).
 - [x] Zeffy: no unlisted/no-index setting exists for a campaign (Zeffy's own policy — campaigns are always public/indexable, no password or hidden-link option). Unpublished the org's Landing Page (Campaigns > Landing page) to stop the public profile from listing it alongside other campaigns. The LRRP page's own direct URL stays indexable regardless — that's architectural, not a setting. If it still needs to come down from search, the options are: unpublish/draft the campaign when not actively running, or stop linking it from the chapter site and share the link directly.
-- Waiting on Nano: photos, chapter history, calendar editors.
+- Waiting on Nano: no reply yet to Brock's Dec 1 email (photos, NBOD logo approval, sponsorship levels, contact routing, public meeting info/social links, calendar editors, chapter history).
+- Boorash store request (Dec 12 minutes): sell his items through the site store, $5 per item sold donated to the chapter. Needs: Zeffy shop vs separate listing, item list/prices/photos, LUA record handling. Not built yet.
 - DMARC is p=none (added Dec 4). Around late Dec / early Jan, review the reports and move to p=quarantine.
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
