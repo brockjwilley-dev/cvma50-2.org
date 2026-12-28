@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-18 5:00 PM ET
+Updated: 2026-12-28 11:40 AM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -95,8 +95,8 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Editors manage it at /members/admin/ under a new "Chapter Officers" section (same save button/flow as announcements). "Load current About page roster" button seeds the editor with the roster that's hardcoded in about.html today, for a one-time migration (no KV write access from here, so Brock/an editor has to click Save once to actually move it into KV).
 - New public read-only endpoint functions/api/officers.js (GET, no auth — same info already shown publicly on About) returns `{ officers: [...] }` from KV.
 - about.html: the officer cards are still hardcoded as a static fallback (`#officers-root`), but a small inline script fetches /api/officers on load and replaces that markup if KV has data. If the fetch fails or KV is empty, the static roster stays as-is — no broken page either way.
-- The "Treasurer will be posted after the election" note is NOT part of the officer data model; it's hardcoded in both the static fallback and the fetch-replace script, right after the Command group. If Treasurer gets filled in, that note needs removing in both places (static HTML and the about.html script) — not just the KV data.
-- Dec 18 (Nick's request): Command always shows Commander, XO, SAA, Secretary, Treasurer. about.html script sorts the Command group by role name, so save order in /members/admin/ doesn't matter; static fallback and admin seed reordered to match. Treasurer will drop into place automatically once added (still remove the note in both places).
+- Dec 18 (Nick's request): Command always shows Commander, XO, SAA, Secretary, Treasurer. about.html script sorts the Command group by role name, so save order in /members/admin/ doesn't matter; static fallback and admin seed reordered to match. Treasurer drops into place automatically.
+- Dec 28 (Nick's request): added Treasurer John "Load" Menhart (load@cvma50-2.org) and Staff Road Captain Richie Condon (no chapter email) to the static fallback and admin seed; removed the "Treasurer will be posted" note in both places. The live page reads KV, so an editor must also add both under Chapter Officers at /members/admin/ and Save.
 - [x] Migration done Dec 15: roster loaded + saved via /members/admin/, confirmed working — About page now serves officers from KV. Derek still hasn't registered a site account (see Phase 7 item).
 - Next: once editors start using this, consider the same KV-backed pattern for Events and Sponsors (flagged by Brock as the next candidates); FAQ is lower priority. Compliance-sensitive wording (area wording, no-counts rule, trademark footer legend) and anything security-related stays code-only on purpose.
 
@@ -131,7 +131,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - No member counts or chapter finances on the site (501(c)(19) 75% concern, per Secretary Nano).
 - Meeting day/time/location only on /members (behind login), never on public pages.
 - Never publish the chapter mailing address from the minutes (a home address).
-- Officers on About: Commander Nick "Gov" Acord; Secretary Ed "Nano" Nanola; XO Derek "Catfish" Minisci (catfish@cvma50-2.org); Sergeant at Arms TJ Soriano (tj@cvma50-2.org, no road name); Staff: PRO Mark "Negotiator" Belfiore, Chaplain Harry "Rawhide" Smith, Quartermaster John "Papa Smurf" Mears, Webmaster Brock "Kill Switch" Willey, Auxiliary Liaison MJ "Moxie" Belfiore. Treasurer still posted after the December election.
+- Officers on About: Commander Nick "Gov" Acord; Secretary Ed "Nano" Nanola; XO Derek "Catfish" Minisci (catfish@cvma50-2.org); Sergeant at Arms TJ Soriano (tj@cvma50-2.org, no road name); Staff: PRO Mark "Negotiator" Belfiore, Chaplain Harry "Rawhide" Smith, Quartermaster John "Papa Smurf" Mears, Webmaster Brock "Kill Switch" Willey, Auxiliary Liaison MJ "Moxie" Belfiore, Road Captain Richie Condon. Treasurer John "Load" Menhart (load@cvma50-2.org).
 - Sponsors: Viking Bags. No tiers. Veterans Golfer Association on hold.
 - 2027 events: Poker Run Sat Apr 24, 2027 at Revelation Brewery, June Aux food drive, Aug Veteran Suicide Memorial Ride, Oct food drive, Nov Friendsgiving, Dec Christmas party.
 - Photos: 1600px, strip EXIF/GPS, blur house numbers/plates. No names of veterans helped.

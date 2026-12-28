@@ -97,9 +97,8 @@
         <div class="card officer"><div class="role">Executive Officer</div><div class="name">Derek "Catfish" Minisci</div><a class="officer-mail" href="mailto:catfish@cvma50-2.org">catfish@cvma50-2.org</a></div>
         <div class="card officer"><div class="role">Sergeant at Arms</div><div class="name">TJ Soriano</div><a class="officer-mail" href="mailto:tj@cvma50-2.org">tj@cvma50-2.org</a></div>
         <div class="card officer"><div class="role">Chapter Secretary</div><div class="name">Ed "Nano" Nanola</div><a class="officer-mail" href="mailto:nano@cvma50-2.org">nano@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Chapter Treasurer</div><div class="name">John "Load" Menhart</div><a class="officer-mail" href="mailto:load@cvma50-2.org">load@cvma50-2.org</a></div>
       </div>
-      <!-- Treasurer: add after the December 2026 election. -->
-      <p class="officer-note">Treasurer will be posted after the December election.</p>
       <h3 class="officer-group">Staff</h3>
       <div class="grid grid-3">
         <div class="card officer"><div class="role">Public Relations Officer</div><div class="name">Mark "Negotiator" Belfiore</div><a class="officer-mail" href="mailto:negotiator@cvma50-2.org">negotiator@cvma50-2.org</a></div>
@@ -107,9 +106,10 @@
         <div class="card officer"><div class="role">Quartermaster</div><div class="name">John "Papa Smurf" Mears</div><a class="officer-mail" href="mailto:papasmurf@cvma50-2.org">papasmurf@cvma50-2.org</a></div>
         <div class="card officer"><div class="role">Webmaster</div><div class="name">Brock "Kill Switch" Willey</div><a class="officer-mail" href="mailto:killswitch@cvma50-2.org">killswitch@cvma50-2.org</a></div>
         <div class="card officer"><div class="role">Auxiliary Liaison</div><div class="name">MJ "Moxie" Belfiore</div><a class="officer-mail" href="mailto:moxie@cvma50-2.org">moxie@cvma50-2.org</a></div>
+        <div class="card officer"><div class="role">Road Captain</div><div class="name">Richie Condon</div></div>
       </div>
     </div>
-    <!-- Treasurer note above stays manual; officer cards are replaced below if /api/officers returns data saved via /members/admin/. -->
+    <!-- Officer cards above are a fallback; they are replaced below if /api/officers returns data saved via /members/admin/. -->
     <script>
     (function () {
       function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
@@ -131,7 +131,6 @@
           .sort(function (a, b) { return (rank(a[0]) - rank(b[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
         var html = groups.map(function (g) {
           var section = '<h3 class="officer-group">' + esc(g) + '</h3><div class="grid grid-3">' + byGroup[g].map(card).join('') + '</div>';
-          if (g === 'Command') section += '<p class="officer-note">Treasurer will be posted after the December election.</p>';
           return section;
         }).join('');
         document.getElementById('officers-root').innerHTML = html;
