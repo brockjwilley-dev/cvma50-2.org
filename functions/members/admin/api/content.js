@@ -3,7 +3,7 @@
 // and puts their email in data.editor.
 
 import { json } from "../../../_lib/access.js";
-import { load, clean, CATEGORIES, OFFICER_GROUPS, KEY } from "../../../_lib/content.js";
+import { load, clean, today, CATEGORIES, OFFICER_GROUPS, KEY } from "../../../_lib/content.js";
 
 export async function onRequestGet({ env, data }) {
   const user = data.editor;
@@ -27,6 +27,14 @@ export async function onRequestPut({ request, env, data: ctx }) {
 
   let data;
   try { data = clean(body); } catch (e) { return json({ error: e.message }, 400); }
+
+  // An editor tab opened before SOPs existed doesn't send them; keep what's saved.
+  if (!Array.isArray(body.sops)) data.sops = current.sops;
+  // Each SOP keeps its "last updated" date until its own title or text changes.
+  else data.sops.forEach((p) => {
+    const old = current.sops.find((o) => o.id === p.id);
+    p.updated = old && old.title === p.title && old.body === p.body ? old.updated : today();
+  });
 
   const record = { ...data, updated: new Date().toISOString(), updatedBy: user };
   await env.MEMBERS_KV.put(KEY, JSON.stringify(record));

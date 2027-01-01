@@ -1,5 +1,5 @@
 # CVMA 50-2 Website - build notes
-Updated: 2026-12-28 11:40 AM ET
+Updated: 2027-01-01 11:00 AM ET
 Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org, with a members-only area.
 
 ## Setup (all done, working)
@@ -88,6 +88,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - [x] 7. Officer update after the December election (XO + SAA, PR #37, Dec 14)
 - [x] 8. Editable officer roster (Phase 8, Dec 15) — first editable-content item, so the site isn't single-point-of-failure on the webmaster
 - [x] 9. Editable gallery photo list (Phase 9, Dec 15)
+- [ ] 11. SOP/POLICY page for members (code Jan 1, 2027; SOP text still to be loaded)
 - [x] 10. Direct photo upload to R2 + in-browser blur tool (Phase 10, code + cutover Dec 15)
 
 ## Editable officer roster (Phase 8, code Dec 15)
@@ -124,6 +125,13 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Added a quick-nav line under the page intro on /members/admin/ (Member Accounts &middot; Announcements &middot; Chapter Officers &middot; Gallery Photos &middot; Documents &amp; Links) linking to id'd `<h2>`s, instead of scrolling to find a section.
 - Restructured each section into its own tile: reused the site's existing `.card` class (white bg, red top border) rather than inventing new styling, added `.admin-tile` / `.admin-tile h2` for spacing only. style.css bumped to v=16 on every page.
 - Previewed via the private "CVMA Chapter 50-2 - Site Preview" artifact before the PR (per the preview-first rule) — had to fix two preview-tool quirks along the way: (1) the artifact only ever renders its root index.html, not a nested members/admin/index.html, so the preview copy has to be published at the artifact's root; (2) the real site uses root-absolute asset paths (`/assets/...`), which don't resolve inside the artifact's sandbox — the preview copy needs those rewritten to relative paths. Neither applies to the real site, just to previewing it here.
+
+## SOP/POLICY page (Phase 11, code Jan 1, 2027)
+- Nick's request (Dec 28 emails "SOP/POLICY" and "MORE SOP"): an "SOP/POLICY" spot in the members section, open to every member. Page: members/sop.html (/members/sop), linked from a card above Documents & Links on /members. Each SOP opens in place; /members/sop#chapter-elections style links work.
+- SOP text is members-only and this repo is public, so **never commit SOP text here**. It lives in the members-content KV record as `sops`: { id, title, body, updated }. Read by functions/members/api/sops.js (signed-in members only).
+- Editors manage it at /members/admin/ > SOP/POLICY: paste from Word, or "Add from text files" (file name becomes the title). "- " = bullet, "1)" = numbered, ALL CAPS line ending in ":" = heading. "Last updated" changes only when that SOP changes.
+- [ ] After deploy: an editor adds the 7 cleaned-up SOP text files and saves.
+- [ ] Waiting on Nick: the right Chat Behavior SOP (his file held the Disciplinary Action text), and whether election bios are due 90 days out (SOP) or 30 (his Nov email).
 
 ## Content decisions (keep these)
 - Facebook group link https://www.facebook.com/share/g/1Fb81msGbL/ in every footer and on Contact (Dec 6).
@@ -177,6 +185,7 @@ Goal: Chapter website for CVMA Delaware Chapter 50-2 at https://www.cvma50-2.org
 - Workspace: $140/mo for 10 users ($14/user = Business Standard annual, to confirm). CEB proposal drafted Dec 6 (Claude Doc "CVMA 50-2 - Google Workspace Cost Cut (CEB)", https://claude.ai/artifact/NdnH7sKdYBWAa27kV1anfu): Option B = Business Starter ($7/user/mo annual) for 4 roles (Commander, Secretary, Treasurer, Webmaster) + free Google Groups for the other officer addresses, about $28/mo, saves about $1,344/yr. Workspace for Nonprofits not available (needs 501(c)(3); chapter is 501(c)(19)). Admin console (Dec 6): Business Standard, Annual plan (monthly payment), 10/10 assigned; accounts gov, nano, killswitch, negotiator, moxie, papasmurf, rawhide (never signed in), catfish, yukon, load; each ~0.001 GB. Renewal: annual contract ends Oct 26, 2027 and auto-renews at 10 seats, so savings start then; change renewal settings (Business Starter, 4 seats) before that date. Roles: catfish = Sergeant at Arms, yukon = XO, load = Treasurer (keeps a paid seat under Option B). CEB doc updated Dec 6. Moxie has moxie@cvma50-2.org; she should register on the site with an email that survives the Workspace change.
 
 ## Next step
+- Load the SOPs on /members/admin/ (see Phase 11).
 - Approve member access requests as they come in. Gov needs a site account + 2FA before he can edit.
 - [x] EDITOR_EMAILS updated (Dec 14): catfish@cvma50-2.org added alongside killswitch@/gov@/nano@. Derek hasn't registered a site account yet; Brock plans to handle Derek's and Gov's access/2FA in person at the staff meeting. TJ (SAA) was not asked for admin access.
 - TJ (tj@cvma50-2.org) is being set up in Workspace; no site/admin account needed unless asked.
