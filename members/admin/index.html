@@ -38,7 +38,7 @@
   <div class="wrap">
     <h1>Edit Members Page</h1>
     <p>Officers only. Signed in as <strong id="who">&hellip;</strong> &middot; <a href="/members/">Back to Members</a> &middot; <a href="/members/2fa">2FA &amp; backup codes</a> &middot; <a href="/members/api/auth/logout">Sign out</a></p>
-    <p><a href="#sec-accounts">Member Accounts</a> &middot; <a href="#sec-announcements">Announcements</a> &middot; <a href="#sec-officers">Chapter Officers</a> &middot; <a href="#sec-gallery">Gallery Photos</a> &middot; <a href="#sec-links">Documents &amp; Links</a></p>
+    <p><a href="#sec-accounts">Member Accounts</a> &middot; <a href="#sec-announcements">Announcements</a> &middot; <a href="#sec-officers">Chapter Officers</a> &middot; <a href="#sec-gallery">Gallery Photos</a> &middot; <a href="#sec-sops">SOP/POLICY</a> &middot; <a href="#sec-links">Documents &amp; Links</a></p>
   </div>
 </section>
 
@@ -108,6 +108,13 @@
       </div>
 
       <div class="card admin-tile">
+        <h2 id="sec-sops">SOP/POLICY</h2>
+        <p class="lead">Shown to signed-in members on the <a href="/members/sop" target="_blank">SOP/POLICY page</a>. Paste the text straight from Word. Start a line with <code>-</code> for a bullet or <code>1)</code> for a numbered step, and put a heading in ALL CAPS ending with a colon.</p>
+        <div id="sops"></div>
+        <p><button class="btn" type="button" id="add-sop">+ Add SOP</button> <button class="btn" type="button" id="import-sops">Add from text files</button><input type="file" id="sop-files" accept=".txt,text/plain" multiple hidden></p>
+      </div>
+
+      <div class="card admin-tile">
         <h2 id="sec-links">Documents &amp; Links</h2>
         <p class="lead">For Google Drive files, use Share &rarr; "Anyone with the link" &rarr; Viewer, then paste the link here. Never link member rosters, phone lists or finances.</p>
         <div id="links"></div>
@@ -164,7 +171,14 @@
       '<label>Short note (optional)<input type="text" name="note" maxlength="300" value="' + esc(l.note) + '"></label>' +
       '<button class="remove" type="button">Delete this link</button></div>';
   }
+  function sopRow(p) {
+    return '<details class="editor-row" data-id="' + esc(p.id) + '"' + (p.id ? '' : ' open') + '><summary><strong>' + esc(p.title || 'New SOP') + '</strong></summary>' +
+      '<label>Title<input type="text" name="title" maxlength="120" value="' + esc(p.title) + '"></label>' +
+      '<label>Text<textarea name="body" maxlength="20000" rows="14">' + esc(p.body) + '</textarea></label>' +
+      '<button class="remove" type="button">Delete this SOP</button></details>';
+  }
   function render() {
+    $('sops').innerHTML = state.sops.map(sopRow).join('');
     $('ann').innerHTML = state.announcements.map(annRow).join('');
     $('links').innerHTML = state.links.map(linkRow).join('');
     $('officers').innerHTML = state.officers.map(officerRow).join('');
@@ -182,6 +196,9 @@
       }),
       officers: [].map.call($('officers').children, function (r) {
         return { id: r.dataset.id, group: val(r, 'group'), role: val(r, 'role'), name: val(r, 'name'), email: val(r, 'email') };
+      }),
+      sops: [].map.call($('sops').children, function (r) {
+        return { id: r.dataset.id, title: val(r, 'title'), body: val(r, 'body') };
       }),
       photos: [].map.call($('photos').children, function (r) {
         return { id: r.dataset.id, file: val(r, 'file'), title: val(r, 'title'), caption: val(r, 'caption') };
@@ -201,6 +218,18 @@
 
   $('add-ann').onclick = function () { $('ann').insertAdjacentHTML('afterbegin', annRow({ id: '', title: '', body: '', date: today() })); $('ann').querySelector('input').focus(); };
   $('add-link').onclick = function () { $('links').insertAdjacentHTML('beforeend', linkRow({ id: '', title: '', url: '', note: '' })); $('links').lastElementChild.querySelector('input').focus(); };
+  $('add-sop').onclick = function () { $('sops').insertAdjacentHTML('beforeend', sopRow({ id: '', title: '', body: '' })); $('sops').lastElementChild.querySelector('input').focus(); };
+  $('import-sops').onclick = function () { $('sop-files').click(); };
+  $('sop-files').onchange = function () {
+    var input = this;
+    Promise.all([].map.call(input.files, function (f) {
+      return f.text().then(function (t) { return { id: '', title: f.name.replace(/\.txt$/i, ''), body: t.replace(/^\uFEFF/, '') }; });
+    })).then(function (list) {
+      list.forEach(function (p) { $('sops').insertAdjacentHTML('beforeend', sopRow(p)); });
+      input.value = '';
+      if (list.length) { dirty = true; $('saved').textContent = 'Unsaved changes'; }
+    });
+  };
   $('add-officer').onclick = function () { $('officers').insertAdjacentHTML('beforeend', officerRow({ id: '', group: 'Staff', role: '', name: '', email: '' })); $('officers').lastElementChild.querySelector('input[name=role]').focus(); dirty = true; $('saved').textContent = 'Unsaved changes'; };
   $('import-officers').onclick = function () {
     if (state.officers.length && !window.confirm('This adds the current About page roster below any officers already listed here. Continue?')) return;
@@ -239,7 +268,7 @@
       .then(function (res) {
         if (!res.ok) throw new Error(res.j.error || 'Could not save.');
         state.updated = res.j.updated; state.updatedBy = res.j.updatedBy;
-        state.announcements = res.j.announcements; state.links = res.j.links; state.officers = res.j.officers; state.photos = res.j.photos;
+        state.announcements = res.j.announcements; state.links = res.j.links; state.officers = res.j.officers; state.photos = res.j.photos; state.sops = res.j.sops;
         dirty = false; render(); savedNote();
       })
       .catch(function (err) { $('saved').innerHTML = '<strong style="color:var(--red)">' + esc(err.message) + '</strong>'; })

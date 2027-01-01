@@ -1,10 +1,10 @@
-// Member announcements/links, and the public officer roster, stored as one JSON record
+// Member announcements/links, SOPs/policies (members only), and the public officer roster, stored as one JSON record
 // in the KV namespace bound as MEMBERS_KV.
 
 export const KEY = "members-content";
 export const CATEGORIES = ["Minutes", "Bylaws & SOPs", "Forms", "Links"];
 export const OFFICER_GROUPS = ["Command", "Staff"];
-const MAX_ANN = 50, MAX_LINKS = 100, MAX_OFFICERS = 30, MAX_PHOTOS = 60;
+const MAX_ANN = 50, MAX_LINKS = 100, MAX_OFFICERS = 30, MAX_PHOTOS = 60, MAX_SOPS = 40;
 
 export async function load(env) {
   const raw = await env.MEMBERS_KV.get(KEY);
@@ -14,6 +14,7 @@ export async function load(env) {
     links: data.links || [],
     officers: data.officers || [],
     photos: data.photos || [],
+    sops: data.sops || [],
     updated: data.updated || null,
     updatedBy: data.updatedBy || null
   };
@@ -63,7 +64,14 @@ export function clean(input) {
     if (!out.title) throw new Error("Photo \"" + out.file + "\" needs a title.");
     return out;
   });
-  return { announcements: ann, links, officers, photos };
+  // SOP text is members-only: it lives in KV, never in this public repo.
+  const sops = (Array.isArray(input.sops) ? input.sops : []).slice(0, MAX_SOPS).map((p, i) => {
+    const out = { id: id(p.id), title: str(p.title, 120), body: str(p.body, 20000), updated: day(p.updated) };
+    if (!out.title) throw new Error("SOP " + (i + 1) + " needs a title.");
+    if (!out.body) throw new Error("SOP \"" + out.title + "\" has no text.");
+    return out;
+  });
+  return { announcements: ann, links, officers, photos, sops };
 }
 
 // Today in Eastern time as YYYY-MM-DD, for hiding expired announcements.
